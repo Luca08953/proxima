@@ -1,0 +1,23 @@
+const i = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+export const icon = {
+  wave: i('<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4.500-1.500-6.500-5l-1-2a1.500 1.500 0 0 1 2.600-1.500z"/>'),
+  speech: i('<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M10 9.500a2 2 0 1 1 2 2v.5M12 14h.01"/>'),
+  person: i('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  clock: i('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>'),
+  cup: i('<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.500a2.500 2.500 0 0 1 0 5H17M8 3v3M12.500 3v3"/>'),
+  house: i('<path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'),
+  pin: i('<path d="M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'),
+  taco: i('<path d="M3 18a9 9 0 0 1 18 0z"/><path d="M5 11.500a2.500 2.500 0 0 1 3-3.500 3 3 0 0 1 4.500-2A3 3 0 0 1 17 8a2.500 2.500 0 0 1 2.500 3.500"/>'),
+  fork: i('<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1.500-4 5-4 9h4"/>'),
+  walk: i('<circle cx="13" cy="4" r="1.800"/><path d="M12.500 8.500L11 14l3.500 3 1 4.500M11 14l-1.500 4L7 21M12.500 8.500L8.500 10 7 13M12.500 8.500l2.500 3 3 1"/>'),
+  book: i('<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>'),
+  calendar: i('<path d="M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'),
+  bag: i('<path d="M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/>'),
+  star: i('<path d="M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200-5.600-3.200L6.400 20l1.300-6.200L3 9.500l6.300-.7z"/>'),
+  play: i('<path d="M4 9.500v5h3.500L13 19V5L7.500 9.500zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'),
+  mic: i('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>'),
+  close: i('<path d="M6 6l12 12M18 6L6 18"/>'), check: i('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
+  map: i('<circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v5a3 3 0 0 0 3 3h6a3 3 0 0 1 3 2"/>'),
+  list: i('<path d="M4 6h16M4 12h16M4 18h10"/>'), gear: i('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>'),
+  flame: i('<path d="M12 21a6.500 6.500 0 0 0 6.500-6.500C18.500 9 13 8 13 3c-4 2-7.500 6-7.500 11.500A6.500 6.500 0 0 0 12 21z"/>'),
+};

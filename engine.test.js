@@ -1,0 +1,34 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import * as E from './app/engine.js';
+const { courses, gloss } = JSON.parse(fs.readFileSync('app/data/courses.json'));
+const lessons = courses.flatMap(c => c.lines.flatMap(l => l.lessons)), all = lessons.flatMap(l => l.sentences);
+const known = w => !!gloss[w], q = { es: 'Quiero un café, por favor.' };
+test('answers', () => {
+  assert.equal(E.check('quiero un café por favor', q, known).ok, true);
+  assert.equal(E.check('Quiero un cafe por favor', q, known).note, 'accent');
+  assert.equal(E.check('Quieroo un café por favor', q, known).note, 'typo');
+  assert.equal(E.check('Quiere un café por favor', q, known).ok, false);
+  assert.equal(E.check('Quiera un café por favor', q, known).ok, false);
+  assert.equal(E.check('', q, known).ok, false);
+  assert.equal(E.check('Yo soy de Suiza', all.find(s => s.es === 'Soy de Suiza.'), known).ok, true);
+});
+test('ñ is its own letter, other accents are not', () => { assert.equal(E.strip('mañana está'), 'mañana esta'); assert.equal(E.strip('pingüino año'), 'pinguino año'); });
+test('every sentence accepts its own answer, and its tiles and blank work', () => {
+  for (const l of lessons) for (const s of l.sentences) {
+    for (const o of [s.es, ...(s.alt || [])]) assert.equal(E.check(o, s).note, undefined);
+    const t = E.tiles(s, l.sentences); assert.equal(E.check(E.tileWords(s.es).join(' '), s).ok, true);
+    const left = [...t]; for (const w of E.tileWords(s.es)) { const i = left.indexOf(w); assert.ok(i >= 0, s.es + ' ' + w); left.splice(i, 1); }
+    if (s.blank) { const c = E.choices(s, l.sentences); assert.equal(c.length, 4, s.es); assert.equal(new Set(c).size, 4, s.es); assert.ok(c.includes(s.blank), s.es + c); }
+  }
+});
+test('schedule climbs and falls', () => {
+  const now = new Date(2027, 0, 5, 23).getTime(); let c = E.schedule(null, true, now);
+  assert.equal(E.isDue(c, now), false); assert.equal(E.isDue(c, new Date(2027, 0, 6, 1).getTime()), true);
+  for (let i = 0; i < 9; i++) c = E.schedule(c, true, now); assert.equal(c.st, 5); assert.equal(E.schedule(c, false, now).st, 3);
+});
+test('streak survives until today is over', () => {
+  const t = new Date(2027, 0, 5, 12).getTime(); const d = { '2027-01-04': { xp: 5 }, '2027-01-03': { xp: 5 } };
+  assert.equal(E.streak(d, t), 2); assert.equal(E.streak({ ...d, '2027-01-05': { xp: 1 } }, t), 3); assert.equal(E.streak(d, new Date(2027, 0, 6, 1).getTime()), 0);
+});
+test('speech', () => { assert.equal(E.heard('son 90 pesos', 'Son noventa pesos.'), 1); assert.ok(E.heard('hola', 'Son noventa pesos.') < .5); });
+test('lesson steps cover every sentence', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) assert.ok(st.filter(x => x.id === s.id).length >= 5); } });

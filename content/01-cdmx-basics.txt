@@ -1,0 +1,468 @@
+COURSE cdmx-basics | Mexico City basics
+# Sentence lines:  Spanish with the [blank] word | English | other accepted answers ; separated | d: wrong choices, for the blank
+
+LINE Primeros pasos | First steps | pink
+
+LESSON hola | Hola | Greetings and sounds | wave
+TIP Spanish sounds are regular
+Every letter almost always sounds the same, so you can read a word aloud as soon as you know the rules.
+T a e i o u ; ah, eh, ee, oh, oo. Short and clean
+T h ; always silent: hola = "ola"
+T j, and g before e or i ; a strong h: Juan, gente
+T ll and y ; like y in "yes": llamo
+T ñ ; ny, as in canyon: mañana
+T qu ; just k: qué = "keh"
+T rr, or r at the start ; rolled: perro, Roma
+Stress the second-last syllable, unless an accent mark shows you where to put it: es-TÁS.
+In Mexico, tú is for friends and classmates. Usted is for strangers, staff and older people.
+S Buenos [días]. | Good morning. | Buen día
+S Buenas [tardes]. | Good afternoon.
+S Buenas [noches]. | Good evening. / Good night.
+S Hola, ¿[cómo] estás? | Hi, how are you? (informal)
+S ¿Cómo está [usted]? | How are you? (formal) | ¿Cómo está?
+S Muy [bien], gracias. ¿Y tú? | Very well, thanks. And you?
+S [Todo] bien, gracias. | All good, thanks.
+S ¿Qué [tal]? | How's it going?
+S Mucho [gusto]. | Nice to meet you.
+S Igualmente. | Likewise.
+S Por [favor]. | Please.
+S [Muchas] gracias. | Thank you very much.
+S De [nada]. | You're welcome.
+S Con [permiso]. | Excuse me. (to get past someone)
+S Perdón. | Sorry. | Disculpe ; Disculpa
+S [Hasta] luego. | See you later. | Nos vemos luego
+S Nos vemos [mañana]. | See you tomorrow. | Hasta mañana
+S Que te vaya [bien]. | Take care. (when parting)
+
+LESSON ayuda | ¿Mande? | When you don't understand | speech
+TIP Saying no, and asking
+Put no directly before the verb: hablo (I speak) → no hablo (I don't speak).
+To turn a statement into a question, just raise your voice at the end. The words stay the same.
+T Habla inglés. ; You speak English. (formal)
+T ¿Habla inglés? ; Do you speak English?
+¿Mande? is the polite Mexican way to say "Pardon?". You'll hear it every day.
+S No [entiendo]. | I don't understand.
+S No [hablo] mucho español. | I don't speak much Spanish. | Yo no hablo mucho español | d: habla, hablas, hablan
+S Estoy [aprendiendo] español. | I'm learning Spanish.
+S ¿Habla [inglés]? | Do you speak English? (formal) | ¿Usted habla inglés?
+S ¿Puede [repetir], por favor? | Can you repeat, please? (formal) | ¿Puede repetir eso, por favor?
+S ¿Puede hablar más [despacio], por favor? | Can you speak more slowly, please? (formal)
+S ¿Cómo se [dice] esto en español? | How do you say this in Spanish?
+S ¿Qué [significa] esa palabra? | What does that word mean?
+S ¿Me puede [ayudar]? | Can you help me? (formal) | ¿Puede ayudarme?
+S No [sé]. | I don't know.
+S Sí, [claro]. | Yes, of course.
+S [Está] bien. | It's fine. / OK.
+S No hay [problema]. | No problem.
+S Un [momento], por favor. | One moment, please.
+S ¿Mande? | Pardon? (polite, Mexican)
+S [Necesito] ayuda. | I need help. | Yo necesito ayuda
+
+LESSON me-llamo | Me llamo | Introducing yourself | person
+TIP Ser: who you are
+Use ser for identity, origin and profession. The verb already says who, so you can usually drop yo, tú and so on.
+T yo soy ; I am
+T tú eres ; you are (informal)
+T él, ella, usted es ; he, she is, you are (formal)
+T nosotros somos ; we are
+T ellos, ustedes son ; they are, you all are
+Mexico uses ustedes for every group. You can ignore the vosotros forms you may see in books.
+Me llamo means "I call myself". Swap in your own name when you say it.
+S ¿Cómo te [llamas]? | What's your name? (informal)
+S Me [llamo] Alex. ¿Y tú? | My name is Alex. And you?
+S ¿De dónde [eres]? | Where are you from? (informal) | ¿De dónde eres tú? | d: es, soy, son
+S [Soy] de Suiza. | I'm from Switzerland. | Yo soy de Suiza | d: eres, es, somos
+S Soy estudiante de [intercambio]. | I'm an exchange student.
+S [Estudio] en el IPADE. | I study at IPADE. | Yo estudio en el IPADE | d: estudias, estudia, estudian
+S ¿Qué [estudias]? | What do you study? (informal) | | d: estudio, estudia, estudian
+S Estudio [negocios]. | I study business.
+S Vivo en la [Ciudad] de México. | I live in Mexico City. | Yo vivo en la Ciudad de México
+S ¿Dónde [vives]? | Where do you live? (informal) | | d: vivo, vive, viven
+S Es mi primera [vez] en México. | It's my first time in Mexico.
+S ¿[Eres] de aquí? | Are you from here? (informal) | ¿Tú eres de aquí? | d: Es, Soy, Son
+S Ella [es] mi amiga Sofía. | She is my friend Sofía. | | d: eres, soy, está
+S Él es [de] Guadalajara. | He is from Guadalajara. | | d: en, a, con
+S [Somos] compañeros de clase. | We are classmates. | Nosotros somos compañeros de clase | d: Soy, Son, Eres
+S Vengo de Suiza, pero [ahora] vivo en México. | I come from Switzerland, but now I live in Mexico.
+DIALOGUE First day at IPADE | You meet Diego in the courtyard before class.
+A Hola, buenos días. ¿Cómo te llamas? | Hi, good morning. What's your name?
+B Me llamo Alex. ¿Y tú? | My name is Alex. And you?
+A Soy Diego. Mucho gusto. | I'm Diego. Nice to meet you.
+B Igualmente. ¿Eres de aquí? | Likewise. Are you from here?
+A No, soy de Guadalajara. ¿Y tú, de dónde eres? | No, I'm from Guadalajara. And you, where are you from?
+B Soy de Suiza. Es mi primera vez en México. | I'm from Switzerland. It's my first time in Mexico.
+A ¡Órale! Hablas muy bien español. | Wow! You speak Spanish very well.
+B Gracias. Estoy aprendiendo español. | Thanks. I'm learning Spanish.
+A Nos vemos en clase. | See you in class.
+B Hasta luego. | See you later.
+
+LESSON hora | ¿Qué hora es? | Numbers, days and time | clock
+TIP Numbers to 20 and the time
+T 1–5 ; uno, dos, tres, cuatro, cinco
+T 6–10 ; seis, siete, ocho, nueve, diez
+T 11–15 ; once, doce, trece, catorce, quince
+T 16–20 ; dieciséis, diecisiete, dieciocho, diecinueve, veinte
+T lunes – domingo ; lunes, martes, miércoles, jueves, viernes, sábado, domingo
+Use es la for one o'clock and son las for every other hour.
+T y cuarto ; quarter past
+T y media ; half past. Las ocho y media is 8:30
+At a time is a las. On a day is el: el viernes.
+S ¿Cuál es tu [número]? | What's your number? (informal)
+S Mi número [es] cinco, cinco, ocho, dos. | My number is five, five, eight, two.
+S Somos [cuatro] personas. | There are four of us. | Somos cuatro
+S Una mesa para [dos], por favor. | A table for two, please.
+S ¿Qué [hora] es? | What time is it?
+S Son las [tres] de la tarde. | It's three in the afternoon.
+S [Es] la una y media. | It's half past one. | | d: Son, Está, Hay
+S Son las ocho y [cuarto]. | It's quarter past eight.
+S La clase empieza a las [nueve]. | The class starts at nine.
+S ¿A qué hora [abren]? | What time do you open? (to a shop) | | d: abro, abres, cierran
+S Cerramos a las [diez]. | We close at ten.
+S Nos vemos a las [siete]. | See you at seven.
+S Tengo [quince] minutos. | I have fifteen minutes.
+S Hoy es [lunes]. | Today is Monday.
+S El examen es el [viernes]. | The exam is on Friday.
+S Llego en [veinte] minutos. | I'll arrive in twenty minutes.
+
+LESSON cafe | Un café, por favor | At the café | cup
+TIP Three polite ways to order
+Quiero (I want) is clear, but it sounds softer as a question.
+T ¿Me da…? ; Can I have…? (literally: do you give me?)
+T ¿Me trae…? ; Can you bring me…?
+T Quisiera… ; I would like…
+Con means with and sin means without. Those two words customise almost any order.
+Agua natural is still water. Agua mineral is sparkling.
+S [Quiero] un café, por favor. | I want a coffee, please. | | d: Quiere, Quieres, Queremos
+S ¿Me [da] un café con leche, por favor? | Can I have a coffee with milk, please?
+S Para [llevar], por favor. | To go, please.
+S Para comer [aquí]. | For here. (eating in)
+S ¿Qué me [recomienda]? | What do you recommend? (formal)
+S Un agua [mineral], por favor. | A sparkling water, please.
+S [Sin] azúcar, por favor. | Without sugar, please. | | d: Con, Para, De
+S Con leche de [almendra], por favor. | With almond milk, please.
+S ¿Tiene pan [dulce]? | Do you have sweet bread? (formal)
+S ¿Algo [más]? | Anything else?
+S Es [todo], gracias. | That's all, thanks. | Eso es todo, gracias
+S ¿[Cuánto] es? | How much is it? (the total)
+S ¿Puedo pagar con [tarjeta]? | Can I pay by card?
+S Solo [efectivo]. | Cash only.
+S ¿Cuál es la [contraseña] del wifi? | What's the wifi password?
+S El café está muy [rico]. | The coffee is very tasty.
+DIALOGUE Coffee in Clavería | You stop at a café before class.
+A Buenos días. ¿Qué le damos? | Good morning. What can we get you?
+B ¿Me da un café con leche, por favor? | Can I have a coffee with milk, please?
+A Claro. ¿Para llevar o para comer aquí? | Of course. To go or for here?
+B Para llevar, por favor. | To go, please.
+A ¿Con azúcar? | With sugar?
+B Sin azúcar, por favor. | Without sugar, please.
+A ¿Algo más? | Anything else?
+B Es todo, gracias. ¿Cuánto es? | That's all, thanks. How much is it?
+A Son cincuenta y cinco pesos. | It's fifty-five pesos.
+B ¿Puedo pagar con tarjeta? | Can I pay by card?
+A Sí, claro. | Yes, of course.
+
+LESSON genero | El, la, los, las | Things around you | house
+TIP Every noun has a gender
+Nouns ending in -o are usually masculine and those in -a feminine. Learn the article together with the noun.
+T el libro, un libro ; the book, a book
+T la mesa, una mesa ; the table, a table
+T los libros ; the books
+T las mesas ; the tables
+Adjectives match the noun and usually come after it: una casa bonita, unos tacos baratos.
+Watch out for exceptions such as el problema and el día.
+Hay means both "there is" and "there are".
+S La casa es muy [bonita]. | The house is very pretty. | | d: bonito, bonitas, bonitos
+S El departamento es [pequeño]. | The apartment is small. | | d: pequeña, pequeños, pequeñas
+S Mi [cuarto] es grande. | My room is big. | Mi habitación es grande ; Mi recámara es grande
+S La ciudad es [enorme]. | The city is huge.
+S El metro es muy [barato]. | The metro is very cheap. | | d: barata, baratos, baratas
+S La comida es muy [buena]. | The food is very good. | | d: bueno, buenos, buenas
+S Los tacos [son] baratos. | The tacos are cheap. | | d: es, somos, está
+S Las calles son [bonitas]. | The streets are pretty. | | d: bonita, bonitos, bonito
+S Necesito [una] tarjeta de metro. | I need a metro card. | | d: un, el, los
+S Busco un [cajero]. | I'm looking for an ATM.
+S ¿Hay [una] farmacia cerca? | Is there a pharmacy nearby? | ¿Hay una farmacia por aquí? | d: un, el, unos
+S Hay mucho [tráfico] hoy. | There's a lot of traffic today. | Hoy hay mucho tráfico
+S Este es [mi] libro. | This is my book.
+S ¿Dónde está [el] baño? | Where is the bathroom? | | d: la, los, una
+S La tienda está [abierta]. | The store is open. | | d: abierto, abiertos, cerrada
+S El banco está [cerrado]. | The bank is closed. | | d: cerrada, cerrados, abierto
+
+LESSON estar | ¿Dónde estás? | How and where you are | pin
+TIP Ser or estar?
+Both mean "to be". Estar is for where something is and how it is right now.
+T yo estoy ; I am
+T tú estás ; you are (informal)
+T él, ella, usted está ; he, she is, you are (formal)
+T nosotros estamos ; we are
+T ellos, ustedes están ; they are, you all are
+La sopa es buena: soup is good in general. La sopa está fría: this soup is cold now.
+One exception: events take ser. La fiesta es en mi casa.
+Hunger, thirst and cold use tener (to have): tengo hambre.
+S ¿Dónde [estás]? | Where are you? (informal) | | d: eres, está, estoy
+S [Estoy] en casa. | I'm at home. | | d: Soy, Está, Es
+S [Estamos] en la Roma. | We're in Roma. (the neighborhood) | | d: Somos, Están, Estoy
+S Mi amigo está [cansado]. | My friend is tired. | | d: cansada, cansados, cansadas
+S Tengo [hambre]. | I'm hungry.
+S Tengo mucha [sed]. | I'm very thirsty.
+S Tengo [sueño]. | I'm sleepy.
+S Tengo un poco de [frío]. | I'm a little cold.
+S Hace [calor] hoy. | It's hot today. | Hoy hace calor
+S La fiesta [es] en mi casa. | The party is at my house. | | d: está, hay, son
+S El profesor [es] muy amable. | The professor is very kind. | El profe es muy amable | d: está, son, eres
+S La sopa [está] fría. | The soup is cold. | | d: es, están, son
+S Ella [está] enferma hoy. | She is sick today. | Hoy ella está enferma | d: es, estás, son
+S ¿[Están] listos? | Are you all ready? | | d: Son, Está, Es
+S Estoy de [acuerdo]. | I agree.
+S [Es] muy caro. | It's very expensive. | Está muy caro | d: Son, Hay, Eres
+
+LINE La mesa y la calle | Food and street life | blue
+
+LESSON tacos | Con todo | At the taquería | taco
+TIP How a taquería works
+Order a few tacos at a time, and pay at the end. The vendor asks "¿Con todo?", which means with onion and cilantro.
+T al pastor ; marinated pork from the spit
+T bistec ; beef
+T suadero ; tender brisket-style beef
+T agua de jamaica ; hibiscus drink
+In Mexico City a quesadilla doesn't always include cheese, so say "con queso" if you want it.
+"No pica" (it's not spicy) is a very relative statement here.
+S ¿Me da dos [tacos] al pastor, por favor? | Can I have two tacos al pastor, please?
+S ¿Con [todo]? | With everything? (onion and cilantro)
+S [Sin] cebolla, por favor. | Without onion, please. | | d: Con, Para, De
+S ¿[Pica] mucho? | Is it very spicy?
+S No pica [nada]. | It's not spicy at all.
+S ¿Cuál salsa pica [menos]? | Which salsa is less spicy? | ¿Qué salsa pica menos?
+S Una quesadilla con [queso], por favor. | A quesadilla with cheese, please.
+S [Quiero] tres tacos de bistec. | I want three beef tacos. | | d: Quiere, Quieres, Quieren
+S Un [agua] de jamaica, por favor. | A hibiscus water, please.
+S ¿Me [pasa] los limones, por favor? | Can you pass me the limes, please? (formal)
+S ¿Me da más [servilletas], por favor? | Can I have more napkins, please?
+S [Otro] taco, por favor. | Another taco, please. | | d: Otra, Un otro, Otros
+S ¿Cuánto le [debo]? | How much do I owe you? (formal)
+S Son [noventa] pesos. | It's ninety pesos.
+S Quédese con el [cambio]. | Keep the change. (formal)
+S Provecho. | Enjoy your meal. | Buen provecho
+DIALOGUE Tacos al pastor | It's late and you're hungry in Roma.
+A Buenas noches. ¿Qué le damos? | Good evening. What can we get you?
+B ¿Me da dos tacos al pastor, por favor? | Can I have two tacos al pastor, please?
+A ¿Con todo? | With everything?
+B Sin cebolla, por favor. | Without onion, please.
+A ¿Y de tomar? | And to drink?
+B Un agua de jamaica, por favor. | A hibiscus water, please.
+A Aquí tiene. | Here you go.
+B ¿Cuál salsa pica menos? | Which salsa is less spicy?
+A La verde. No pica nada. | The green one. It's not spicy at all.
+B Muchas gracias. ¿Cuánto le debo? | Thank you very much. How much do I owe you?
+A Son noventa pesos. | It's ninety pesos.
+B Quédese con el cambio. | Keep the change.
+
+LESSON restaurante | La cuenta | At the restaurant | fork
+TIP Asking for things at the table
+Start requests with ¿Me trae…? for yourself or ¿Nos trae…? for the group.
+T me ; me, to me
+T te ; you, to you (informal)
+T le ; you, to you (formal), him, her
+T nos ; us, to us
+Waiters won't bring the bill until you ask. Arriving with it unasked would be rude.
+A tip of 10 to 15 percent is normal. You tell the waiter the amount before paying by card.
+S Tengo una [reservación] a las ocho. | I have a reservation at eight.
+S ¿Tiene una [mesa] para cuatro? | Do you have a table for four? (formal)
+S ¿Nos [trae] el menú, por favor? | Can you bring us the menu, please? (formal)
+S ¿Cuál es el [platillo] del día? | What's the dish of the day?
+S ¿Qué [lleva] este platillo? | What's in this dish?
+S Voy a [pedir] las enchiladas verdes. | I'm going to order the green enchiladas.
+S Para [mí], la sopa de tortilla. | For me, the tortilla soup.
+S Tengo [alergia] a las nueces. | I have a nut allergy.
+S No [como] carne. | I don't eat meat. | | d: come, comes, comen
+S ¿Tienen [opciones] vegetarianas? | Do you have vegetarian options?
+S ¿[Nos] trae otra cerveza, por favor? | Can you bring us another beer, please? (formal) | | d: Me, Te, Se
+S ¿Nos trae la [cuenta], por favor? | Can you bring us the bill, please? (formal)
+S ¿Está incluida la [propina]? | Is the tip included? | ¿La propina está incluida?
+S ¿Podemos pagar por [separado]? | Can we pay separately?
+S Con el diez por [ciento] de propina, por favor. | With a ten percent tip, please.
+S Todo estuvo [delicioso]. | Everything was delicious.
+DIALOGUE Dinner with friends | Four of you go out for enchiladas.
+A Buenas noches. ¿Tienen reservación? | Good evening. Do you have a reservation?
+B Tengo una reservación a las ocho. | I have a reservation at eight.
+A Perfecto. Pasen, por favor. | Perfect. Come in, please.
+B ¿Nos trae el menú, por favor? | Can you bring us the menu, please?
+A Claro. ¿Qué van a pedir? | Of course. What are you going to order?
+B Voy a pedir las enchiladas verdes. | I'm going to order the green enchiladas.
+A Muy bien. ¿Algo de tomar? | Very good. Something to drink?
+B Un agua mineral, por favor. | A sparkling water, please.
+A ¿Qué tal todo? | How is everything?
+B Todo estuvo delicioso. ¿Nos trae la cuenta, por favor? | Everything was delicious. Can you bring us the bill, please?
+
+LESSON verbos-ar | Hablo, trabajo, busco | Verbs ending in -ar | walk
+TIP Regular -ar verbs
+Take off -ar and add the ending. This pattern covers most Spanish verbs.
+T yo hablo ; I speak
+T tú hablas ; you speak (informal)
+T él, ella, usted habla ; he, she speaks, you speak (formal)
+T nosotros hablamos ; we speak
+T ellos, ustedes hablan ; they speak, you all speak
+The present tense also covers "I am speaking" and near plans: Viajamos el viernes.
+After a conjugated verb, the second verb stays in its basic form: Necesito comprar agua.
+S [Hablo] inglés y alemán. | I speak English and German. | Yo hablo inglés y alemán | d: Habla, Hablas, Hablamos
+S ¿[Hablas] inglés? | Do you speak English? (informal) | ¿Tú hablas inglés? | d: Hablo, Hablan, Hablamos
+S ¿[Trabajas] o estudias? | Do you work or study? (informal) | | d: Trabajo, Trabaja, Trabajan
+S Ella [trabaja] en un banco. | She works at a bank. | | d: trabajo, trabajas, trabajan
+S Mis amigos [hablan] muy rápido. | My friends speak very fast. | | d: habla, hablas, hablamos
+S Necesito [comprar] agua. | I need to buy water. | | d: compro, compra, compras
+S [Busco] la entrada. | I'm looking for the entrance. | Estoy buscando la entrada | d: Busca, Buscas, Buscan
+S ¿Cuánto [cuesta]? | How much does it cost? | | d: cuestan, cuesto, costar
+S [Escucho] música en el metro. | I listen to music on the metro. | | d: Escucha, Escuchas, Escuchan
+S ¿A qué hora [llegas]? | What time do you arrive? (informal) | | d: llego, llega, llegan
+S Siempre [desayuno] en casa. | I always have breakfast at home. | Desayuno siempre en casa | d: desayuna, desayunas, desayunan
+S [Pago] con tarjeta. | I pay by card. | | d: Paga, Pagas, Pagan
+S [Tomamos] un café mañana. | We're having a coffee tomorrow. | Mañana tomamos un café | d: Tomo, Toman, Tomas
+S [Viajamos] a Oaxaca el viernes. | We're traveling to Oaxaca on Friday. | El viernes viajamos a Oaxaca | d: Viajo, Viajan, Viajas
+S ¿[Compramos] algo de comer? | Shall we buy something to eat? | | d: Compro, Compran, Compras
+S [Caminamos] por el parque. | We walk through the park. | | d: Camino, Caminan, Caminas
+
+LESSON verbos-er-ir | Como, vivo, creo | Verbs ending in -er and -ir | book
+TIP Regular -er and -ir verbs
+They share the same endings, except in the nosotros form.
+T yo como, vivo ; I eat, I live
+T tú comes, vives ; you eat, you live (informal)
+T él, ella, usted come, vive ; he, she eats, lives
+T nosotros comemos, vivimos ; we eat, we live
+T ellos, ustedes comen, viven ; they eat, they live
+Creo que sí means "I think so". Creo que no means "I don't think so".
+In Mexico, la comida is the main meal, usually between two and four in the afternoon.
+S [Como] tacos todos los días. | I eat tacos every day. | Todos los días como tacos | d: Come, Comes, Comemos
+S ¿Qué [comes]? | What are you eating? (informal) | ¿Qué estás comiendo? | d: como, come, comen
+S [Bebo] mucha agua. | I drink a lot of water. | Tomo mucha agua | d: Bebe, Bebes, Beben
+S [Vivimos] cerca del parque. | We live near the park. | | d: Vivo, Viven, Vives
+S [Aprendo] algo nuevo cada día. | I learn something new every day. | Cada día aprendo algo nuevo | d: Aprende, Aprendes, Aprenden
+S [Leo] el menú en español. | I read the menu in Spanish. | | d: Lee, Lees, Leen
+S ¿[Entiendes]? | Do you understand? (informal) | ¿Me entiendes?
+S No entiendo la [pregunta]. | I don't understand the question.
+S [Creo] que sí. | I think so. | | d: Cree, Crees, Creen
+S Creo que [no]. | I don't think so.
+S Te [escribo] más tarde. | I'll text you later. | Más tarde te escribo | d: escribe, escribes, escriben
+S ¿Dónde [viven] tus papás? | Where do your parents live? (informal) | | d: vive, vives, vivimos
+S Mis papás [viven] en Suiza. | My parents live in Switzerland. | | d: vive, vivimos, vivo
+S ¿[Abren] los domingos? | Are you open on Sundays? (to a shop) | | d: Abro, Abres, Abrimos
+S La tienda [abre] a las diez. | The store opens at ten. | | d: abro, abren, abres
+S ¿Qué [debo] hacer? | What should I do? | | d: debe, debes, deben
+
+LESSON planes | ¿Quieres ir? | Plans: want, can, have to, go | calendar
+TIP Four irregular verbs that do most of the work
+T querer ; quiero, quieres, quiere, queremos, quieren
+T poder ; puedo, puedes, puede, podemos, pueden
+T tener ; tengo, tienes, tiene, tenemos, tienen
+T ir ; voy, vas, va, vamos, van
+Add a basic verb and you can say almost anything.
+T Quiero comer ; I want to eat
+T Puedo pagar ; I can pay
+T Tengo que estudiar ; I have to study
+T Voy a pedir ; I'm going to order
+A + el joins to al: Voy al centro. De + el joins to del.
+S ¿Qué [quieres] hacer? | What do you want to do? (informal) | | d: quiero, quiere, quieren
+S Quiero [ir] al centro. | I want to go downtown. | | d: voy, va, vamos
+S ¿Quieres ir [por] un café? | Do you want to go for a coffee? (informal) | | d: a, en, de
+S No [puedo] hoy. | I can't today. | Hoy no puedo | d: puede, puedes, pueden
+S ¿[Puedes] mañana? | Can you make it tomorrow? (informal) | | d: Puedo, Pueden, Podemos
+S Puedo el [jueves] por la tarde. | I can do Thursday afternoon. | El jueves por la tarde puedo
+S Tengo [que] estudiar. | I have to study. | | d: a, de, por
+S [Tengo] clase a las ocho. | I have class at eight. | | d: Tiene, Tienes, Tenemos
+S ¿[Tienes] tiempo? | Do you have time? (informal) | | d: Tengo, Tienen, Tenemos
+S No tengo [efectivo]. | I don't have cash.
+S [Voy] a la universidad. | I'm going to the university. | | d: Va, Vas, Vamos
+S ¿A dónde [vas]? | Where are you going? (informal) | ¿Adónde vas? | d: voy, va, van
+S [Vamos] en metro. | We're going by metro. | | d: Voy, Van, Vas
+S Vamos a [comer] tacos. | We're going to eat tacos. | | d: comemos, como, comen
+S ¿[Quieren] venir a mi casa? | Do you all want to come to my house? | | d: Quiere, Quieres, Queremos
+S [Quisiera] una mesa afuera. | I would like a table outside.
+DIALOGUE Making plans | Sofía writes to you after class.
+A ¡Hola! ¿Qué quieres hacer mañana? | Hi! What do you want to do tomorrow?
+B Quiero ir al centro. ¿Tienes tiempo? | I want to go downtown. Do you have time?
+A Sí, pero tengo clase a las ocho. | Yes, but I have class at eight.
+B ¿Puedes por la tarde? | Can you make it in the afternoon?
+A Sí, puedo a las tres. ¿Cómo vamos? | Yes, I can at three. How do we get there?
+B Vamos en metro. | We're going by metro.
+A Perfecto. ¿Y después? | Perfect. And afterwards?
+B Vamos a comer tacos. | We're going to eat tacos.
+A ¡Me encanta la idea! | I love the idea!
+B Nos vemos a las tres. | See you at three.
+
+LESSON mercado | ¿A cómo están? | At the market | bag
+TIP Big numbers and prices
+T 20, 30, 40, 50 ; veinte, treinta, cuarenta, cincuenta
+T 60, 70, 80, 90 ; sesenta, setenta, ochenta, noventa
+T 45 ; cuarenta y cinco
+T 100, 150 ; cien, ciento cincuenta
+T 200, 500, 1000 ; doscientos, quinientos, mil
+From 30 up, join with y: treinta y dos.
+At markets, prices change daily, so people ask "¿A cómo están?" instead of "¿Cuánto cuestan?".
+Large notes are hard to break, so ask about change first.
+S ¿Cuánto cuesta un [kilo] de mangos? | How much does a kilo of mangos cost?
+S Cuesta [cuarenta] pesos. | It costs forty pesos.
+S ¿A [cómo] están los aguacates? | How much are the avocados? (market style)
+S [Medio] kilo, por favor. | Half a kilo, please.
+S [Deme] tres, por favor. | Give me three, please. (formal)
+S ¿Tiene cambio de [quinientos]? | Do you have change for five hundred? (formal)
+S Son ciento [cincuenta] pesos. | It's a hundred and fifty pesos.
+S Está muy [caro]. | That's very expensive. | Es muy caro
+S ¿Es lo [menos]? | Is that your lowest price?
+S ¿Tiene algo más [barato]? | Do you have anything cheaper? (formal)
+S Me [llevo] este. | I'll take this one.
+S ¿Me da una [bolsa], por favor? | Can I have a bag, please?
+S Solo estoy [viendo], gracias. | I'm just looking, thanks.
+S ¿Puedo [probar]? | Can I try some?
+S El aguacate está [maduro]. | The avocado is ripe.
+S ¿Qué le [damos]? | What can we get you? (vendor)
+DIALOGUE Fruit at the market | You need mangos and avocados for the week.
+A Pásele, pásele. ¿Qué le damos? | Come on in. What can we get you?
+B ¿A cómo están los aguacates? | How much are the avocados?
+A A ochenta pesos el kilo. Están maduros. | Eighty pesos a kilo. They're ripe.
+B Medio kilo, por favor. | Half a kilo, please.
+A Sí, claro. ¿Quiere mangos también? | Yes, of course. Do you want mangos too?
+B ¿Puedo probar? | Can I try some?
+A Claro. Están muy dulces. | Of course. They're very sweet.
+B Deme tres, por favor. | Give me three, please.
+A Son ciento cincuenta pesos. | It's a hundred and fifty pesos.
+B ¿Tiene cambio de quinientos? | Do you have change for five hundred?
+
+LESSON onda | ¿Qué onda? | Small talk and slang | star
+TIP Sounding like you live here
+These are friendly and safe with classmates, but skip them with professors.
+T ¿Qué onda? ; What's up?
+T ¡Qué padre! ; How cool!
+T No manches ; No way! (the mild, harmless version)
+T ¿Neta? ; Really? Seriously?
+T Órale ; OK, let's go, or wow, depending on tone
+T Ahorita ; right now, soon or possibly never
+Llevo + time says how long you've been doing something: Llevo dos semanas aquí.
+Me gusta means "it pleases me". Use me gustan for several things.
+S ¿Qué [onda]? | What's up? (slang)
+S ¡Qué [padre]! | How cool! (slang)
+S No [manches]. | No way! (slang)
+S ¿Es [neta]? | Seriously? (slang) | ¿Neta?
+S ¿Cuánto tiempo [llevas] aquí? | How long have you been here? (informal) | | d: llevo, lleva, llevan
+S [Llevo] dos semanas en México. | I've been in Mexico for two weeks. | | d: Lleva, Llevas, Llevan
+S Me [gusta] mucho la ciudad. | I like the city a lot. | La ciudad me gusta mucho | d: gustan, gusto, gustas
+S ¿Qué [haces] los fines de semana? | What do you do on weekends? (informal) | | d: hago, hace, hacen
+S ¿Qué me [recomiendas] hacer? | What do you recommend I do? (informal) | | d: recomienda, recomiendo, recomiendan
+S Todavía [estoy] aprendiendo. | I'm still learning. | Estoy aprendiendo todavía | d: soy, está, estás
+S ¿Me pasas tu [número]? | Can you give me your number? (informal)
+S Te [mando] un mensaje. | I'll send you a message. | | d: manda, mandas, mandan
+S ¿[Vienes] a la fiesta? | Are you coming to the party? (informal) | | d: Vengo, Viene, Vienen
+S [Ahorita] vengo. | I'll be right back.
+S Nos vemos el [lunes]. | See you on Monday.
+S ¡Salud! | Cheers!
+DIALOGUE Rooftop party | You start talking to Valeria at a party in Condesa.
+A ¿Qué onda? Soy Valeria. | What's up? I'm Valeria.
+B Hola, me llamo Alex. Mucho gusto. | Hi, my name is Alex. Nice to meet you.
+A ¿Cuánto tiempo llevas aquí? | How long have you been here?
+B Llevo dos semanas en México. | I've been in Mexico for two weeks.
+A ¿Y te gusta? | And do you like it?
+B Me gusta mucho la ciudad. | I like the city a lot.
+A Hablas muy bien. | You speak very well.
+B Gracias, todavía estoy aprendiendo. | Thanks, I'm still learning.
+A El sábado vamos a Xochimilco. ¿Vienes? | On Saturday we're going to Xochimilco. Are you coming?
+B ¡Qué padre! ¿Me pasas tu número? | How cool! Can you give me your number?
+A Claro. Te mando un mensaje. | Of course. I'll send you a message.
+B ¡Salud! | Cheers!
