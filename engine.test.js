@@ -30,5 +30,10 @@ test('streak survives until today is over', () => {
   const t = new Date(2027, 0, 5, 12).getTime(); const d = { '2027-01-04': { xp: 5 }, '2027-01-03': { xp: 5 } };
   assert.equal(E.streak(d, t), 2); assert.equal(E.streak({ ...d, '2027-01-05': { xp: 1 } }, t), 3); assert.equal(E.streak(d, new Date(2027, 0, 6, 1).getTime()), 0);
 });
-test('speech', () => { assert.equal(E.heard('son 90 pesos', 'Son noventa pesos.'), 1); assert.ok(E.heard('hola', 'Son noventa pesos.') < .5); });
+test('typed English', () => {
+  for (const s of all) assert.ok(E.checkEn(s.en.split(' / ')[0], s.en), s.en);
+  assert.ok(E.checkEn("im hungry", "I'm hungry.")); assert.ok(E.checkEn('I am from Switzerland', "I'm from Switzerland.")); assert.ok(E.checkEn('Hello, how are you', 'Hi, how are you? (informal)')); assert.ok(E.checkEn('i can’t today', "I can't today."));
+  assert.equal(E.checkEn('I understand', "I don't understand."), false); assert.equal(E.checkEn('', 'Sorry.'), false); assert.equal(E.checkEn('she is my book', 'This is my book.'), false);
+});
+test('every new sentence is translated both ways', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) { const t = st.filter(x => x.id === s.id).map(x => x.t); assert.ok(t.includes('mean') && (t.includes('type') || t.includes('speak'))); } } });
 test('lesson steps cover every sentence', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) assert.ok(st.filter(x => x.id === s.id).length >= 5); } });

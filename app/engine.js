@@ -35,15 +35,11 @@ export function check(input, s, known = () => false) {
   return { ok: false, best: s.es };
 }
 
-// Speech: share of the target words that were heard, in order
-const DIGITS = { 1: 'uno', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho', 9: 'nueve', 10: 'diez', 15: 'quince', 20: 'veinte', 40: 'cuarenta', 50: 'cincuenta', 80: 'ochenta', 90: 'noventa', 100: 'cien', 150: 'ciento cincuenta', 200: 'doscientos', 500: 'quinientos' };
-export function heard(said, target) {
-  said = said.replace(/\d+/g, n => DIGITS[n] || n);
-  const a = strip(norm(said)).split(' '), b = strip(norm(target)).split(' ');
-  const t = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) t[i][j] = a[i - 1] === b[j - 1] ? t[i - 1][j - 1] + 1 : Math.max(t[i - 1][j], t[i][j - 1]);
-  return t[a.length][b.length] / b.length;
-}
+// Typed English: true when it clearly matches. Anything else is shown next to the answer for the learner to judge,
+// because one Spanish sentence has many good translations.
+const EN = { "can't": 'cannot', cant: 'cannot', "won't": 'will not', im: 'i am', ive: 'i have', dont: 'do not', whats: 'what is', its: 'it is', thats: 'that is', hello: 'hi', okay: 'ok', shop: 'store', restroom: 'bathroom', toilet: 'bathroom', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 15: 'fifteen', 20: 'twenty', 40: 'forty', 90: 'ninety' };
+const normEn = s => norm(s.replace(/\(.*?\)/g, '').replace(/’/g, "'")).split(' ').map(w => EN[w] || w.replace(/n't$/, ' not').replace(/'m$/, ' am').replace(/'re$/, ' are').replace(/'ll$/, ' will').replace(/'ve$/, ' have').replace(/^(it|that|what|how|where|who|there|here|he|she)'s$/, '$1 is')).join(' ').replace(/can not/g, 'cannot').replace(/thank you/g, 'thanks');
+export const checkEn = (input, en) => !!norm(input) && en.split(' / ').some(o => normEn(o) === normEn(input));
 
 // Spaced repetition: each correct review moves a sentence one step up this ladder (days until next review)
 export const LADDER = [1, 2, 4, 8, 16, 30];
@@ -63,7 +59,7 @@ export function streak(days, now = Date.now()) {
 // Splits a lesson into even parts of about 8 sentences
 export const parts = l => { const n = l.sentences.length, size = Math.ceil(n / Math.max(1, Math.round(n / 8))); return Array.from({ length: Math.ceil(n / size) }, (_, i) => l.sentences.slice(i * size, (i + 1) * size)); };
 
-// New sentences: hear it, build it, then harder and harder recall, spread out in small groups
+// New sentences: hear it, build it, fill the gap, translate it by ear, then produce it from English (said or written)
 export function lessonSteps(sents, r = Math.random) {
   const out = [], step = (t, s) => out.push({ t, id: s.id });
   for (let g = 0; g < sents.length; g += 4) {
@@ -73,14 +69,14 @@ export function lessonSteps(sents, r = Math.random) {
       pair.forEach(s => step('intro', s)); shuffle(pair, r).forEach(s => step('tiles', s));
     }
     shuffle(grp, r).forEach(s => step(s.blank ? 'blank' : 'listen', s));
-    shuffle(grp, r).forEach((s, i) => step(i % 2 ? 'listen' : 'speak', s));
+    shuffle(grp, r).forEach(s => step('mean', s));
   }
-  shuffle(sents, r).forEach(s => step('type', s));
+  shuffle(sents, r).forEach((s, i) => step(i % 2 ? 'type' : 'speak', s));
   return out;
 }
 export function reviewSteps(items, r = Math.random) {
   return shuffle(items, r).map(({ s, card }, i) => {
-    const pool = card.st === 0 ? ['tiles', s.blank ? 'blank' : 'tiles', 'listen'] : card.st === 1 ? ['listen', 'type', 'speak'] : ['type', 'type', 'speak'];
+    const pool = card.st === 0 ? ['tiles', s.blank ? 'blank' : 'tiles', 'mean'] : card.st === 1 ? ['mean', 'type', 'listen', 'speak'] : ['type', 'mean', 'speak'];
     return { t: pool[i % pool.length], id: s.id };
   });
 }
