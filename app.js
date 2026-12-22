@@ -132,6 +132,9 @@ const frame = (body, foot, p) => `<div class="ex"><div class="exh"><button data-
 const tilesUI = () => `<div class="ans" lang="es" aria-label="Your answer">${X.pick.map((i, n) => `<button class="tl" data-act="unpick" data-arg="${n}">${X.tl[i]}</button>`).join('')}</div><div class="bank" lang="es">${X.tl.map((w, i) => `<button class="tl ${X.pick.includes(i) ? 'used' : ''}" data-act="pick" data-arg="${i}">${w}</button>`).join('')}</div>`;
 const typeUI = (en = false) => `<input class="type" id="in" lang="${en ? 'en' : 'es'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type it in ${en ? 'English' : 'Spanish'}" aria-label="Your answer">${en ? '' : `<div class="acc" lang="es">${[...'áéíóúñ'].map(c => `<button data-act="acc" data-arg="${c}">${c}</button>`).join('')}</div>`}`;
 
+const sayUI = () => `<p class="soft hint">Say it out loud, then check yourself. Or tap the field and dictate it with your keyboard.</p><input class="type" id="in" lang="es" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Dictate it in Spanish" aria-label="Dictate your answer, optional">`;
+const sayBtn = '<button class="btn" id="say" data-act="check">Show the answer</button>';
+
 function Step() {
   view = 'ex'; const q = S.ses; if (q.i >= q.steps.length) return Finish();
   let { t, id } = q.steps[q.i]; const s = sent[id]; if (!s) { q.i++; return Step(); }
@@ -146,12 +149,12 @@ function Step() {
   if (t === 'listen') { body = `<h1>What do you hear?</h1><div class="mid">${snd(s.id, s.es, typed ? 'big med' : 'big')}${slow(s.id, s.es)}</div>${typed ? typeUI() : tilesUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
   if (t === 'blank') { X.ch = E.choices(s, pool); body = `<h1>Fill in the blank</h1><div class="es" lang="es">${esc(s.es).replace(new RegExp(`(?<![\\p{L}])${s.blank}(?![\\p{L}])`, 'u'), '<span class="gap">&nbsp;</span>')}</div><p>${esc(s.en)}</p><div class="opts" lang="es">${X.ch.map((c, i) => `<button class="tl" data-act="choose" data-arg="${i}">${c}</button>`).join('')}</div>`; foot = ''; }
   if (t === 'mean') { body = `<h1>${q.noAudio ? 'What does it mean?' : 'Listen and translate'}</h1>${q.noAudio ? `<div class="es" lang="es">${esc(s.es)}</div>` : `<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>`}${typeUI(true)}`; foot += `<div class="mid"><button class="link" data-act="reveal">I don't know</button>${q.noAudio ? '' : '<button class="link" data-act="noaudio">I can\'t listen now</button>'}</div>`; }
-  if (t === 'speak') { body = `<h1>Say it in Spanish</h1><p class="say">${esc(s.en)}</p><p class="soft">Say it out loud, then check yourself.</p>`; foot = '<button class="btn" data-act="reveal">Show the answer</button><button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
+  if (t === 'speak') { body = `<h1>Say it in Spanish</h1><p class="say">${esc(s.en)}</p>${sayUI()}`; foot = sayBtn + '<button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
   show(frame(body, foot, q.i / q.steps.length));
   if (t === 'intro' || t === 'listen' || (t === 'mean' && !q.noAudio)) play(s.id, false, s.es); else hush();
   bindType();
 }
-function bindType() { const f = $('#in'); if (!f) return; f.focus({ preventScroll: true }); f.oninput = () => { $('[data-act=check]').disabled = !f.value.trim(); }; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); X.done ? act.go() : f.value.trim() && act.check(); } }; }
+function bindType() { const f = $('#in'); if (!f) return; const say = X.t === 'speak'; if (!say || S.set.dictate) f.focus({ preventScroll: true }); f.oninput = () => { if (say) $('#say').textContent = f.value.trim() ? 'Check' : 'Show the answer'; else $('[data-act=check]').disabled = !f.value.trim(); }; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); X.done ? act.go() : f.value.trim() && act.check(); } }; }
 function redraw() { const b = $('.bank'); b.previousElementSibling.remove(); b.outerHTML = tilesUI(); $('[data-act=check]').disabled = !X.pick.length; }
 
 function grade(ok, o = {}) {
@@ -170,7 +173,7 @@ function grade(ok, o = {}) {
 function reveal() {
   if (X.done) return; X.done = true; const { s } = X, v = $('#in')?.value.trim(); document.activeElement?.blur?.();
   if ($('#in')) $('#in').disabled = true;
-  $('#foot').outerHTML = `<div class="fb c" id="foot" role="status"><h2>${v ? 'Does yours mean the same?' : X.t === 'speak' ? 'Did you say this?' : 'Here is the answer'}</h2><div class="row"><div><div class="es" lang="es">${tapWords(s.es)}</div><p>${esc(s.en)}</p></div>${snd(s.id, s.es)}</div>${v || X.t === 'speak' ? `<button class="btn" data-act="rate" data-arg="1">${v ? 'Yes, same meaning' : 'Yes, I got it'}</button><button class="btn quiet" data-act="rate" data-arg="0">Not yet</button>` : '<button class="btn" data-act="rate" data-arg="0">Continue</button>'}</div>`;
+  $('#foot').outerHTML = `<div class="fb c" id="foot" role="status"><h2>${X.t === 'speak' ? v ? 'Did you say it right?' : 'Did you say this?' : v ? 'Does yours mean the same?' : 'Here is the answer'}</h2><div class="row"><div><div class="es" lang="es">${tapWords(s.es)}</div><p>${esc(s.en)}</p></div>${snd(s.id, s.es)}</div>${v || X.t === 'speak' ? `<button class="btn" data-act="rate" data-arg="1">${X.t === 'mean' ? 'Yes, same meaning' : 'Yes, I got it'}</button><button class="btn quiet" data-act="rate" data-arg="0">Not yet</button>` : '<button class="btn" data-act="rate" data-arg="0">Continue</button>'}</div>`;
   $('#foot .btn').focus({ preventScroll: true }); play(s.id, false, s.es);
   if (X.dlg) { const b = $('.exb'); b.scrollTop = b.scrollHeight; }
 }
@@ -204,10 +207,10 @@ function Turn() {
   X = { dlg: true, t: speak ? 'speak' : 'tiles', s, tl: E.tiles(s, d.turns), pick: [], done: false, tries: 0 };
   const hist = d.turns.slice(0, n + (t.who === 'A' ? 1 : 0)).map(x => `<div class="bub ${x.who === 'B' ? 'b' : ''}"><div class="es" lang="es">${x.who === 'A' ? tapWords(x.es) : esc(x.es)}</div><div class="soft small">${esc(x.en)}</div></div>`).join('');
   const seg = `<div class="seg">${[['build', 'Build'], ['speak', 'Speak']].map(([m, x]) => `<button data-act="dmode" data-arg="${m}" class="${S.set.dmode === m ? 'on' : ''}" aria-pressed="${S.set.dmode === m}">${x}</button>`).join('')}</div>`;
-  const html = frame(`${n ? '' : `<div><h1>${esc(d.title)}</h1><p class="soft">${esc(d.scene)}</p></div>`}${hist}${t.who === 'B' ? `<div id="mine" style="display:grid;gap:14px"><p><span class="soft">Your turn:</span> <b>${esc(t.en)}</b></p>${speak ? '<p class="soft">Say it out loud in Spanish, then check yourself.</p>' : tilesUI()}</div>` : ''}`,
-    t.who === 'A' ? `<div class="mid">${snd(t.a, t.es)}${slow(t.a, t.es)}</div><button class="btn" data-act="turn">Continue</button>` : speak ? '<button class="btn" data-act="reveal">Show the answer</button><button class="link" data-act="dmode" data-arg="build">Build it from words instead</button>' : '<button class="btn" data-act="check" disabled>Check</button>', n / d.turns.length).replace('</div></div><div class="exb">', `</div>${seg}</div><div class="exb">`);
+  const html = frame(`${n ? '' : `<div><h1>${esc(d.title)}</h1><p class="soft">${esc(d.scene)}</p></div>`}${hist}${t.who === 'B' ? `<div id="mine" style="display:grid;gap:14px"><p><span class="soft">Your turn:</span> <b>${esc(t.en)}</b></p>${speak ? sayUI() : tilesUI()}</div>` : ''}`,
+    t.who === 'A' ? `<div class="mid">${snd(t.a, t.es)}${slow(t.a, t.es)}</div><button class="btn" data-act="turn">Continue</button>` : speak ? sayBtn + '<button class="link" data-act="dmode" data-arg="build">Build it from words instead</button>' : '<button class="btn" data-act="check" disabled>Check</button>', n / d.turns.length).replace('</div></div><div class="exb">', `</div>${seg}</div><div class="exb">`);
   show(html); const b = $('.exb'); b.scrollTop = n ? b.scrollHeight : 0;
-  if (t.who === 'A') play(t.a, false, t.es); else if (D.n && !speak) hush();
+  if (t.who === 'A') play(t.a, false, t.es); else if (D.n && !speak) hush(); bindType();
 }
 const score = ok => { tick(); ok ? (D.right++, today().xp += 10) : D.wrong++; save(); };
 function dlgGrade(ok) {
@@ -227,7 +230,10 @@ const act = {
   pick: i => { if (!X.done && !X.pick.includes(+i)) { X.pick.push(+i); redraw(); } }, unpick: n => { if (!X.done) { X.pick.splice(+n, 1); redraw(); } },
   acc: c => { const f = $('#in'), a = f.selectionStart; f.setRangeText(c, a, f.selectionEnd, 'end'); f.focus(); f.oninput(); },
   choose: (i, el) => { if (X.done) return; const w = X.ch[i], ok = w.toLowerCase() === X.s.blank.toLowerCase(); $('.gap').textContent = w; el.style.outline = `3px solid var(--${ok ? 'ok' : 'no'})`; grade(ok); },
-  check: () => { if (X.t === 'mean') return E.checkEn($('#in').value, X.s.en) ? grade(true) : reveal(); const v = $('#in')?.value ?? X.pick.map(i => X.tl[i]).join(' '), r = E.check(v, X.s, known); if (!X.typed && r.note) r.ok = r.note === 'accent'; grade(r.ok, r); },
+  check: () => {
+    if (X.t === 'speak') { const v = $('#in').value.trim(); S.set.dictate = !!v; save(); return v && E.checkSaid(v, X.s) ? grade(true) : reveal(); } // remembers whether to open the keyboard next time
+    if (X.t === 'mean') return E.checkEn($('#in').value, X.s.en) ? grade(true) : reveal(); const v = $('#in')?.value ?? X.pick.map(i => X.tl[i]).join(' '), r = E.check(v, X.s, known); if (!X.typed && r.note) r.ok = r.note === 'accent'; grade(r.ok, r);
+  },
   go: () => { if (X.t === 'intro' || X.t === 'tip') { S.ses.i++; tick(); save(); } Step(); },
   override: () => { const u = JSON.parse(X.undo); S.ses = u.q; S.days[E.dayKey()] = u.day; if (u.card) S.cards[X.s.id] = u.card; else delete S.cards[X.s.id]; apply(true); Step(); },
   noaudio: () => { S.ses.noAudio = 1; save(); Step(); }, nospeak: () => { S.ses.noSpeak = 1; save(); Step(); },
@@ -243,8 +249,12 @@ const act = {
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el?.dataset.act !== 'gloss') $('.pop')?.remove(); if (el && !el.disabled) act[el.dataset.act](el.dataset.arg, el); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.w')) e.target.click(); });
 // Keep the Check button above the phone keyboard
-const vv = window.visualViewport, fit = () => { const r = document.documentElement; if ($('.ex')) scrollTo(0, 0); r.style.setProperty('--vh', vv.height + 'px'); r.style.setProperty('--vt', vv.offsetTop + 'px'); r.classList.toggle('kb', !!$('.ex') && r.clientHeight - vv.height > 150); };
-if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit(); }
+const vv = window.visualViewport, fit = () => { const r = document.documentElement; if ($('.ex')) scrollTo(0, 0); r.style.setProperty('--vh', vv.height + 'px'); r.style.setProperty('--vt', vv.offsetTop + 'px'); r.classList.toggle('kb', !!$('.ex') && r.clientHeight - vv.height > 150); const b = $('.exb'); if (view === 'dlg' && b && r.classList.contains('kb')) b.scrollTop = b.scrollHeight; };
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+  // iPhones move the page while keyboards open, close or swap, sometimes without telling us, so check again afterwards
+  const again = () => [100, 400, 900].forEach(ms => setTimeout(fit, ms));
+  ['focusin', 'focusout', 'input', 'visibilitychange'].forEach(e => document.addEventListener(e, again)); addEventListener('scroll', () => { if ($('.ex')) again(); });
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) { last = 0; save(); } else { if (['ex', 'dlg'].includes(view)) last = Date.now(); if (view === 'home') Home(); } });
 
 Home();

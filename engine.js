@@ -35,6 +35,14 @@ export function check(input, s, known = () => false) {
   return { ok: false, best: s.es };
 }
 
+// Dictated Spanish: true when the words match; accents and numbers written as digits don't matter.
+// Anything else is shown next to the answer for the learner to judge, because dictation can mishear.
+const ES = { 1: 'uno', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho', 9: 'nueve', 10: 'diez', 15: 'quince', 20: 'veinte', 40: 'cuarenta', 50: 'cincuenta', 90: 'noventa', 100: 'cien', 150: 'ciento cincuenta', 500: 'quinientos' };
+export function checkSaid(input, s) {
+  const say = f => strip(norm(input.replace(/%/g, ' por ciento').replace(/\d+/g, f))), said = [say(n => ES[n] || n), say(n => [...n].map(d => ES[d] || d).join(' '))];
+  return !!norm(input) && [s.es, ...(s.alt || [])].some(o => said.includes(strip(norm(o))));
+}
+
 // Typed English: true when it clearly matches. Anything else is shown next to the answer for the learner to judge,
 // because one Spanish sentence has many good translations.
 const EN = { "can't": 'cannot', cant: 'cannot', "won't": 'will not', im: 'i am', ive: 'i have', dont: 'do not', whats: 'what is', its: 'it is', thats: 'that is', hello: 'hi', okay: 'ok', shop: 'store', restroom: 'bathroom', toilet: 'bathroom', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 15: 'fifteen', 20: 'twenty', 40: 'forty', 90: 'ninety' };
