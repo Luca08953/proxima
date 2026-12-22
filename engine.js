@@ -67,7 +67,9 @@ export function streak(days, now = Date.now()) {
 // Splits a lesson into even parts of about 8 sentences
 export const parts = l => { const n = l.sentences.length, size = Math.ceil(n / Math.max(1, Math.round(n / 8))); return Array.from({ length: Math.ceil(n / size) }, (_, i) => l.sentences.slice(i * size, (i + 1) * size)); };
 
-// New sentences: hear it, build it, fill the gap, translate it by ear, then produce it from English (said or written)
+// Every sentence goes through every type in its lesson, and rotates through all of them again in reviews.
+export const TYPES = ['tiles', 'blank', 'mean', 'listen', 'speak', 'type'];
+// Small groups first: hear it, build it, fill the gap, translate it by ear. Then the hardest three, mixed, so the same task never repeats eight times in a row.
 export function lessonSteps(sents, r = Math.random) {
   const out = [], step = (t, s) => out.push({ t, id: s.id });
   for (let g = 0; g < sents.length; g += 4) {
@@ -76,16 +78,19 @@ export function lessonSteps(sents, r = Math.random) {
       const pair = grp.slice(i, i + 2);
       pair.forEach(s => step('intro', s)); shuffle(pair, r).forEach(s => step('tiles', s));
     }
-    shuffle(grp, r).forEach(s => step(s.blank ? 'blank' : 'listen', s));
+    shuffle(grp, r).forEach(s => step('blank', s));
     shuffle(grp, r).forEach(s => step('mean', s));
   }
-  shuffle(sents, r).forEach((s, i) => step(i % 2 ? 'type' : 'speak', s));
+  const last = shuffle(sents, r), hard = ['listen', 'speak', 'type'];
+  for (let n = 0; n < 3; n++) last.forEach((s, i) => step(hard[(i + n) % 3], s));
   return out;
 }
-export function reviewSteps(items, r = Math.random) {
-  return shuffle(items, r).map(({ s, card }, i) => {
-    const pool = card.st === 0 ? ['tiles', s.blank ? 'blank' : 'tiles', 'mean'] : card.st === 1 ? ['mean', 'type', 'listen', 'speak'] : ['type', 'mean', 'speak'];
-    return { t: pool[i % pool.length], id: s.id };
+// One exercise per sentence: the next type in its own rotation, so six reviews cover all six
+const ROTATION = ['mean', 'speak', 'type', 'listen', 'blank', 'tiles'];
+export function reviewSteps(items, r = Math.random, shift = 0) {
+  return shuffle(items, r).map(({ s, card }) => {
+    const own = [...s.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+    return { t: ROTATION[(own + card.n + shift) % ROTATION.length], id: s.id };
   });
 }
 
