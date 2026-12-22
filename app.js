@@ -101,7 +101,7 @@ async function Settings() {
   <section class="sect"><label class="set">Daily goal<select id="goal">${[15, 30, 45, 60].map(m => `<option value="${m}" ${m === S.set.goal ? 'selected' : ''}>${m} minutes</option>`).join('')}</select></label>
   <label class="set">Moving day<input type="date" id="date" value="${S.set.date}"></label></section>
   <section class="sect"><h2>Backup</h2><p class="soft">Your progress is stored only on this phone. Save a copy to Files now and then.</p><button class="btn quiet" data-act="export">Save a backup</button><button class="btn quiet" data-act="import">Restore a backup</button><input type="file" id="file" accept=".json,application/json" hidden></section>
-  <section class="sect"><h2>Offline and microphone</h2><p class="soft" id="off">Checking offline audio…</p><p class="soft">Speaking exercises use your phone's speech recognition, which may send audio to Apple or Google. Recordings you compare yourself never leave the phone.</p></section></main>${tabs('settings')}`);
+  <section class="sect"><h2>Offline</h2><p class="soft" id="off">Checking offline audio…</p></section></main>${tabs('settings')}`);
   $('#goal').onchange = e => { S.set.goal = +e.target.value; save(); };
   $('#date').onchange = e => { if (e.target.value) { S.set.date = e.target.value; save(); } };
   $('#file').onchange = async e => {
@@ -128,18 +128,14 @@ function extra() {
   const it = Object.entries(S.cards).filter(([id]) => sent[id]).sort((a, b) => a[1].st - b[1].st || b[1].miss - a[1].miss).slice(0, 15).map(([id, card]) => ({ s: sent[id], card }));
   start('extra', E.reviewSteps(it));
 }
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let srBroken = !SR;
 const frame = (body, foot, p) => `<div class="ex"><div class="exh"><button data-act="quit" aria-label="Close">${icon.close}</button><div class="track" role="progressbar" aria-valuenow="${Math.round(p * 100)}"><i style="width:${Math.max(3, p * 100)}%"></i></div></div><div class="exb">${body}</div><div class="exf" id="foot">${foot}</div></div>`;
 const tilesUI = () => `<div class="ans" lang="es" aria-label="Your answer">${X.pick.map((i, n) => `<button class="tl" data-act="unpick" data-arg="${n}">${X.tl[i]}</button>`).join('')}</div><div class="bank" lang="es">${X.tl.map((w, i) => `<button class="tl ${X.pick.includes(i) ? 'used' : ''}" data-act="pick" data-arg="${i}">${w}</button>`).join('')}</div>`;
-const typeUI = () => `<input class="type" id="in" lang="es" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type it in Spanish" aria-label="Your answer"><div class="acc" lang="es">${[...'áéíóúñ'].map(c => `<button data-act="acc" data-arg="${c}">${c}</button>`).join('')}</div>`;
-const speakUI = () => srBroken
-  ? `<div class="mid"><button class="snd big" id="mic" data-act="record" aria-label="Record yourself">${icon.mic}</button></div><p class="soft" id="said" style="text-align:center">Tap to record yourself, then compare.</p>`
-  : `<div class="mid"><button class="snd big" id="mic" data-act="listen" aria-label="Start speaking">${icon.mic}</button></div><p class="soft" id="said" style="text-align:center" aria-live="polite">Tap and say it.</p>`;
+const typeUI = (en = false) => `<input class="type" id="in" lang="${en ? 'en' : 'es'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type it in ${en ? 'English' : 'Spanish'}" aria-label="Your answer">${en ? '' : `<div class="acc" lang="es">${[...'áéíóúñ'].map(c => `<button data-act="acc" data-arg="${c}">${c}</button>`).join('')}</div>`}`;
 
 function Step() {
-  view = 'ex'; stopMic(); const q = S.ses; if (q.i >= q.steps.length) return Finish();
+  view = 'ex'; const q = S.ses; if (q.i >= q.steps.length) return Finish();
   let { t, id } = q.steps[q.i]; const s = sent[id]; if (!s) { q.i++; return Step(); }
-  if (q.noSpeak && t === 'speak') t = 'listen'; if (q.noAudio && t === 'listen') t = 'tiles';
+  if (q.noSpeak && t === 'speak') t = 'type'; if (q.noAudio && t === 'listen') t = 'tiles';
   const pool = home[id].sentences, typed = t === 'type' || (t === 'listen' && q.kind !== 'lesson');
   X = { t, s, typed, tl: E.tiles(s, pool), pick: [], done: false, tries: 0 };
   let body, foot = '<button class="btn" data-act="check" disabled>Check</button>';
@@ -147,19 +143,20 @@ function Step() {
   if (t === 'intro') { body = `<h1>New sentence</h1><div class="mid">${snd(s.id, s.es, 'big')}${slow(s.id, s.es)}</div><div class="es" lang="es">${tapWords(s.es)}</div><p>${esc(s.en)}</p><p class="soft small">Say it out loud once. Tap a word for its meaning.</p>`; foot = '<button class="btn" data-act="go">Continue</button>'; }
   if (t === 'tiles') body = `<h1>Build the sentence</h1><p>${esc(s.en)}</p>${tilesUI()}`;
   if (t === 'type') body = `<h1>Write it in Spanish</h1><p>${esc(s.en)}</p>${typeUI()}`;
-  if (t === 'listen') { body = `<h1>What do you hear?</h1><div class="mid">${snd(s.id, s.es, 'big')}${slow(s.id, s.es)}</div>${typed ? typeUI() : tilesUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
+  if (t === 'listen') { body = `<h1>What do you hear?</h1><div class="mid">${snd(s.id, s.es, typed ? 'big med' : 'big')}${slow(s.id, s.es)}</div>${typed ? typeUI() : tilesUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
   if (t === 'blank') { X.ch = E.choices(s, pool); body = `<h1>Fill in the blank</h1><div class="es" lang="es">${esc(s.es).replace(new RegExp(`(?<![\\p{L}])${s.blank}(?![\\p{L}])`, 'u'), '<span class="gap">&nbsp;</span>')}</div><p>${esc(s.en)}</p><div class="opts" lang="es">${X.ch.map((c, i) => `<button class="tl" data-act="choose" data-arg="${i}">${c}</button>`).join('')}</div>`; foot = ''; }
-  if (t === 'speak') { body = `<h1>Say it out loud</h1><div class="phrase" style="border:0">${snd(s.id, s.es)}<div class="es" lang="es">${tapWords(s.es)}</div></div><p>${esc(s.en)}</p>${speakUI()}`; foot = '<button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
+  if (t === 'mean') { body = `<h1>${q.noAudio ? 'What does it mean?' : 'Listen and translate'}</h1>${q.noAudio ? `<div class="es" lang="es">${esc(s.es)}</div>` : `<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>`}${typeUI(true)}`; foot += `<div class="mid"><button class="link" data-act="reveal">I don't know</button>${q.noAudio ? '' : '<button class="link" data-act="noaudio">I can\'t listen now</button>'}</div>`; }
+  if (t === 'speak') { body = `<h1>Say it in Spanish</h1><p class="say">${esc(s.en)}</p><p class="soft">Say it out loud, then check yourself.</p>`; foot = '<button class="btn" data-act="reveal">Show the answer</button><button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
   show(frame(body, foot, q.i / q.steps.length));
-  if (t === 'intro' || t === 'listen') play(s.id, false, s.es); else hush();
+  if (t === 'intro' || t === 'listen' || (t === 'mean' && !q.noAudio)) play(s.id, false, s.es); else hush();
   bindType();
 }
 function bindType() { const f = $('#in'); if (!f) return; f.focus({ preventScroll: true }); f.oninput = () => { $('[data-act=check]').disabled = !f.value.trim(); }; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); X.done ? act.go() : f.value.trim() && act.check(); } }; }
 function redraw() { const b = $('.bank'); b.previousElementSibling.remove(); b.outerHTML = tilesUI(); $('[data-act=check]').disabled = !X.pick.length; }
 
 function grade(ok, o = {}) {
-  if (X.done) return; X.done = true; stopMic(); X.ok = ok;
-  if (X.dlg) return dlgGrade(ok, o);
+  if (X.done) return; X.done = true; X.ok = ok;
+  if (X.dlg) return dlgGrade(ok);
   const { s } = X, q = S.ses, note = o.note === 'accent' ? 'Mind the accents.' : o.note === 'typo' ? 'Right, with a small typo.' : '';
   X.undo = JSON.stringify({ card: S.cards[s.id] || null, q, day: today() });
   apply(ok);
@@ -169,10 +166,22 @@ function grade(ok, o = {}) {
   $('#foot .btn').focus({ preventScroll: true });
   play(s.id, false, s.es);
 }
+// Shows the answer and lets the learner judge: for speaking, and for translations with other wording
+function reveal() {
+  if (X.done) return; X.done = true; const { s } = X, v = $('#in')?.value.trim(); document.activeElement?.blur?.();
+  if ($('#in')) $('#in').disabled = true;
+  $('#foot').outerHTML = `<div class="fb c" id="foot" role="status"><h2>${v ? 'Does yours mean the same?' : X.t === 'speak' ? 'Did you say this?' : 'Here is the answer'}</h2><div class="row"><div><div class="es" lang="es">${tapWords(s.es)}</div><p>${esc(s.en)}</p></div>${snd(s.id, s.es)}</div>${v || X.t === 'speak' ? `<button class="btn" data-act="rate" data-arg="1">${v ? 'Yes, same meaning' : 'Yes, I got it'}</button><button class="btn quiet" data-act="rate" data-arg="0">Not yet</button>` : '<button class="btn" data-act="rate" data-arg="0">Continue</button>'}</div>`;
+  $('#foot .btn').focus({ preventScroll: true }); play(s.id, false, s.es);
+  if (X.dlg) { const b = $('.exb'); b.scrollTop = b.scrollHeight; }
+}
+function rate(ok) {
+  if (!X.dlg) { apply(ok); return Step(); }
+  score(ok); if (ok) D.n++; Turn();
+}
 function apply(ok) {
   const { s } = X, q = S.ses, d = today(); tick();
   if (q.kind === 'review' && !q.graded[s.id]) { S.cards[s.id] = E.schedule(S.cards[s.id], ok); q.graded[s.id] = 1; d.rev++; }
-  if (ok) { q.right++; d.xp += 10; } else { q.wrong++; q.steps.splice(Math.min(q.i + 4, q.steps.length), 0, { t: X.t === 'speak' ? 'speak' : X.t, id: s.id }); }
+  if (ok) { q.right++; d.xp += 10; } else { q.wrong++; q.steps.splice(Math.min(q.i + 4, q.steps.length), 0, { t: X.t, id: s.id }); }
   q.i++; save();
 }
 function Finish() {
@@ -189,60 +198,23 @@ function endPage(title, right, wrong, text) {
 let D = null;
 function Dialogue(k) { const [id, i] = k.split('#'), l = lessons.find(x => x.id === id); D = { k, l, d: l.dialogues[i], n: 0, right: 0, wrong: 0 }; last = Date.now(); Turn(); }
 function Turn() {
-  view = 'dlg'; stopMic(); const { d, n, l } = D, t = d.turns[n];
+  view = 'dlg'; const { d, n, l } = D, t = d.turns[n];
   if (!t) { S.dlg[D.k] = Date.now(); save(); last = 0; hush(); return endPage(D.d.title, D.right, D.wrong, S.set.dmode === 'build' ? 'Try it again by speaking to make it stick.' : ''); }
   const s = { es: t.es, en: t.en, id: t.a }, speak = S.set.dmode === 'speak';
   X = { dlg: true, t: speak ? 'speak' : 'tiles', s, tl: E.tiles(s, d.turns), pick: [], done: false, tries: 0 };
   const hist = d.turns.slice(0, n + (t.who === 'A' ? 1 : 0)).map(x => `<div class="bub ${x.who === 'B' ? 'b' : ''}"><div class="es" lang="es">${x.who === 'A' ? tapWords(x.es) : esc(x.es)}</div><div class="soft small">${esc(x.en)}</div></div>`).join('');
   const seg = `<div class="seg">${[['build', 'Build'], ['speak', 'Speak']].map(([m, x]) => `<button data-act="dmode" data-arg="${m}" class="${S.set.dmode === m ? 'on' : ''}" aria-pressed="${S.set.dmode === m}">${x}</button>`).join('')}</div>`;
-  const html = frame(`${n ? '' : `<div><h1>${esc(d.title)}</h1><p class="soft">${esc(d.scene)}</p></div>`}${hist}${t.who === 'B' ? `<div id="mine" style="display:grid;gap:14px"><p><span class="soft">Your turn:</span> <b>${esc(t.en)}</b></p>${speak ? speakUI() : tilesUI()}</div>` : ''}`,
-    t.who === 'A' ? `<div class="mid">${snd(t.a, t.es)}${slow(t.a, t.es)}</div><button class="btn" data-act="turn">Continue</button>` : speak ? '<button class="link" data-act="dmode" data-arg="build">Build it from words instead</button>' : '<button class="btn" data-act="check" disabled>Check</button>', n / d.turns.length).replace('</div></div><div class="exb">', `</div>${seg}</div><div class="exb">`);
+  const html = frame(`${n ? '' : `<div><h1>${esc(d.title)}</h1><p class="soft">${esc(d.scene)}</p></div>`}${hist}${t.who === 'B' ? `<div id="mine" style="display:grid;gap:14px"><p><span class="soft">Your turn:</span> <b>${esc(t.en)}</b></p>${speak ? '<p class="soft">Say it out loud in Spanish, then check yourself.</p>' : tilesUI()}</div>` : ''}`,
+    t.who === 'A' ? `<div class="mid">${snd(t.a, t.es)}${slow(t.a, t.es)}</div><button class="btn" data-act="turn">Continue</button>` : speak ? '<button class="btn" data-act="reveal">Show the answer</button><button class="link" data-act="dmode" data-arg="build">Build it from words instead</button>' : '<button class="btn" data-act="check" disabled>Check</button>', n / d.turns.length).replace('</div></div><div class="exb">', `</div>${seg}</div><div class="exb">`);
   show(html); const b = $('.exb'); b.scrollTop = n ? b.scrollHeight : 0;
   if (t.who === 'A') play(t.a, false, t.es); else if (D.n && !speak) hush();
 }
-function dlgGrade(ok, o) {
-  tick(); const { s } = X; ok ? (D.right++, today().xp += 10) : D.wrong++; save();
+const score = ok => { tick(); ok ? (D.right++, today().xp += 10) : D.wrong++; save(); };
+function dlgGrade(ok) {
+  const { s } = X; score(ok);
   $('#mine').querySelectorAll('button').forEach(b => b.disabled = true);
   $('#foot').outerHTML = `<div class="fb ${ok ? 'y' : 'n'}" id="foot" role="status"><h2>${ok ? icon.check + '¡Muy bien!' : 'Not quite'}</h2><div class="row"><div class="es" lang="es">${tapWords(s.es)}</div>${snd(s.id, s.es)}</div><button class="btn" data-act="${ok ? 'turn' : 'again'}">${ok ? 'Continue' : 'Try again'}</button></div>`;
   play(s.id, false, s.es); const b = $('.exb'); b.scrollTop = b.scrollHeight;
-}
-
-// ---------- microphone ----------
-let rec = null, mr = null, stream = null, micTimer = 0;
-function stopMic() { clearTimeout(micTimer); const r = rec; rec = null; try { r?.abort(); } catch {} if (mr?.state === 'recording') { mr.onstop = null; mr.stop(); } mr = null; stream?.getTracks().forEach(t => t.stop()); stream = null; }
-const say = m => { const e = $('#said'); if (e) e.textContent = m; };
-const micOn = on => $('#mic')?.classList.toggle('rec', on);
-function useRecorder(msg) { srBroken = true; const m = $('#mic'); if (m) { m.dataset.act = 'record'; m.setAttribute('aria-label', 'Record yourself'); } micOn(false); say(msg); }
-function listen() {
-  if (rec) { try { rec.stop(); } catch {} return; }
-  hush(); const r = rec = new SR(), x = X; r.lang = 'es-MX'; r.maxAlternatives = 3; r.interimResults = false; let got = false;
-  const end = () => { if (rec === r) rec = null; clearTimeout(micTimer); micOn(false); };
-  r.onresult = e => { got = true; if (x !== X) return; end();
-    const alts = [...e.results[0]].map(a => a.transcript), targets = [x.s.es, ...(x.s.alt || [])];
-    const best = Math.max(...alts.flatMap(a => targets.map(t => E.heard(a, t))));
-    if (best >= .7) return grade(true); x.tries++;
-    if (x.tries >= 3) return grade(false); say(`I heard "${alts[0]}". Try again.`);
-  };
-  r.onerror = e => { if (rec !== r) return; end(); got = true;
-    if (e.error === 'no-speech' || e.error === 'aborted') say('I heard nothing. Tap and try again.');
-    else if (e.error === 'not-allowed') useRecorder('Speech recognition is not allowed here. Tap to record yourself instead.');
-    else useRecorder('Speech recognition is not available. Tap to record yourself instead.');
-  };
-  r.onend = () => { if (rec !== r) return; end(); if (!got) say('I heard nothing. Tap and try again.'); };
-  try { r.start(); micOn(true); say('Listening…'); micTimer = setTimeout(() => { if (rec === r) { stopMic(); useRecorder('Speech recognition did not answer. Tap to record yourself instead.'); } }, 12000); } catch { end(); useRecorder('Speech recognition did not start. Tap to record yourself instead.'); }
-}
-async function record() {
-  if (mr?.state === 'recording') return mr.stop();
-  hush(); const x = X;
-  try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); if (x !== X || x.done) return st.getTracks().forEach(t => t.stop()); stream = st; }
-  catch { return selfRate('The microphone is blocked. Say it aloud, then compare with the original.'); }
-  const bits = []; mr = new MediaRecorder(stream); const m = mr;
-  m.ondataavailable = e => bits.push(e.data);
-  m.onstop = () => { clearTimeout(micTimer); micOn(false); stream?.getTracks().forEach(t => t.stop()); stream = null; if (x !== X) return; const k = 'mine' + Date.now(); blobs[k] = URL.createObjectURL(new Blob(bits, { type: m.mimeType })); selfRate('Compare the two, then decide.', k); };
-  m.start(); micOn(true); say('Recording. Tap again when you are done.'); micTimer = setTimeout(() => m.state === 'recording' && m.stop(), 12000);
-}
-function selfRate(msg, k) {
-  say(msg); $('#foot').innerHTML = `<div class="mid">${k ? `<button class="link" data-act="play" data-arg="${k}">Play mine</button>` : ''}<button class="link" data-act="play" data-arg="${X.s.id}" data-es="${esc(X.s.es)}">Play the original</button></div><button class="btn" data-act="rate" data-arg="1">Sounded good</button><button class="btn quiet" data-act="rate" data-arg="0">Practice it again</button>`;
 }
 
 // ---------- taps ----------
@@ -250,16 +222,16 @@ const act = {
   home: Home, phrases: Phrases, settings: Settings, lesson: Lesson, part: startPart, dlg: Dialogue, extra,
   review: () => start('review', E.reviewSteps(due().slice(0, 20))), resume: () => { last = Date.now(); Step(); },
   drop: () => { if (confirm('Leave this session? Its remaining exercises will be discarded.')) { S.ses = null; save(); Home(); } },
-  quit: () => { stopMic(); hush(); last = 0; save(); Home(); },
+  quit: () => { hush(); last = 0; save(); Home(); },
   play: (k, el) => play(k, false, el.dataset.es), slow: (k, el) => play(k, true, el.dataset.es),
   pick: i => { if (!X.done && !X.pick.includes(+i)) { X.pick.push(+i); redraw(); } }, unpick: n => { if (!X.done) { X.pick.splice(+n, 1); redraw(); } },
   acc: c => { const f = $('#in'), a = f.selectionStart; f.setRangeText(c, a, f.selectionEnd, 'end'); f.focus(); f.oninput(); },
   choose: (i, el) => { if (X.done) return; const w = X.ch[i], ok = w.toLowerCase() === X.s.blank.toLowerCase(); $('.gap').textContent = w; el.style.outline = `3px solid var(--${ok ? 'ok' : 'no'})`; grade(ok); },
-  check: () => { const v = $('#in')?.value ?? X.pick.map(i => X.tl[i]).join(' '), r = E.check(v, X.s, known); if (!X.typed && r.note) r.ok = r.note === 'accent'; grade(r.ok, r); },
+  check: () => { if (X.t === 'mean') return E.checkEn($('#in').value, X.s.en) ? grade(true) : reveal(); const v = $('#in')?.value ?? X.pick.map(i => X.tl[i]).join(' '), r = E.check(v, X.s, known); if (!X.typed && r.note) r.ok = r.note === 'accent'; grade(r.ok, r); },
   go: () => { if (X.t === 'intro' || X.t === 'tip') { S.ses.i++; tick(); save(); } Step(); },
   override: () => { const u = JSON.parse(X.undo); S.ses = u.q; S.days[E.dayKey()] = u.day; if (u.card) S.cards[X.s.id] = u.card; else delete S.cards[X.s.id]; apply(true); Step(); },
   noaudio: () => { S.ses.noAudio = 1; save(); Step(); }, nospeak: () => { S.ses.noSpeak = 1; save(); Step(); },
-  listen, record, rate: v => grade(v === '1'), turn: () => { D.n++; Turn(); }, again: () => Turn(), dmode: m => { S.set.dmode = m; save(); if (!X.done) Turn(); },
+  reveal, rate: v => rate(v === '1'), turn: () => { D.n++; Turn(); }, again: () => Turn(), dmode: m => { S.set.dmode = m; save(); if (!X.done) Turn(); },
   export: exportBackup, import: () => $('#file').click(),
   gloss: (w, el) => {
     const old = $('.pop'); old?.remove(); if (old?.of === el) return;
