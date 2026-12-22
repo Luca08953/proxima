@@ -243,8 +243,8 @@ const act = {
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el?.dataset.act !== 'gloss') $('.pop')?.remove(); if (el && !el.disabled) act[el.dataset.act](el.dataset.arg, el); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.w')) e.target.click(); });
 // Keep the Check button above the phone keyboard
-const vv = window.visualViewport, fit = () => { document.documentElement.style.setProperty('--vh', vv.height + 'px'); if ($('.ex')) scrollTo(0, 0); };
-if (vv) { vv.addEventListener('resize', fit); fit(); }
+const vv = window.visualViewport, fit = () => { const r = document.documentElement; if ($('.ex')) scrollTo(0, 0); r.style.setProperty('--vh', vv.height + 'px'); r.style.setProperty('--vt', vv.offsetTop + 'px'); r.classList.toggle('kb', !!$('.ex') && r.clientHeight - vv.height > 150); };
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { last = 0; save(); } else { if (['ex', 'dlg'].includes(view)) last = Date.now(); if (view === 'home') Home(); } });
 
 Home();
