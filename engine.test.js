@@ -18,7 +18,7 @@ test('every sentence accepts its own answer, and its tiles and blank work', () =
     for (const o of [s.es, ...(s.alt || [])]) assert.equal(E.check(o, s).note, undefined);
     const t = E.tiles(s, l.sentences); assert.equal(E.check(E.tileWords(s.es).join(' '), s).ok, true);
     const left = [...t]; for (const w of E.tileWords(s.es)) { const i = left.indexOf(w); assert.ok(i >= 0, s.es + ' ' + w); left.splice(i, 1); }
-    if (s.blank) { const c = E.choices(s, l.sentences); assert.equal(c.length, 4, s.es); assert.equal(new Set(c).size, 4, s.es); assert.ok(c.includes(s.blank), s.es + c); }
+    assert.ok(s.blank, 'no blank: ' + s.es); { const c = E.choices(s, l.sentences); assert.equal(c.length, 4, s.es); assert.equal(new Set(c).size, 4, s.es); assert.ok(c.includes(s.blank), s.es + c); }
   }
 });
 test('schedule climbs and falls', () => {
@@ -41,5 +41,6 @@ test('typed English', () => {
   assert.ok(E.checkEn("im hungry", "I'm hungry.")); assert.ok(E.checkEn('I am from Switzerland', "I'm from Switzerland.")); assert.ok(E.checkEn('Hello, how are you', 'Hi, how are you? (informal)')); assert.ok(E.checkEn('i can’t today', "I can't today."));
   assert.equal(E.checkEn('I understand', "I don't understand."), false); assert.equal(E.checkEn('', 'Sorry.'), false); assert.equal(E.checkEn('she is my book', 'This is my book.'), false);
 });
-test('every new sentence is translated both ways', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) { const t = st.filter(x => x.id === s.id).map(x => x.t); assert.ok(t.includes('mean') && (t.includes('type') || t.includes('speak'))); } } });
+test('every new sentence gets every exercise type exactly once', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) { const t = st.filter(x => x.id === s.id).map(x => x.t); assert.deepEqual([...t].sort(), ['intro', ...E.TYPES].sort(), s.es); } } });
+test('six reviews in a row use all six types', () => { for (const s of all) assert.equal(new Set([1, 2, 3, 4, 5, 6].map(n => E.reviewSteps([{ s, card: { n } }])[0].t)).size, 6); });
 test('lesson steps cover every sentence', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) assert.ok(st.filter(x => x.id === s.id).length >= 5); } });

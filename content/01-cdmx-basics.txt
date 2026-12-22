@@ -24,12 +24,12 @@ S Muy [bien], gracias. ¿Y tú? | Very well, thanks. And you?
 S [Todo] bien, gracias. | All good, thanks.
 S ¿Qué [tal]? | How's it going?
 S Mucho [gusto]. | Nice to meet you.
-S Igualmente. | Likewise.
+S [Igualmente]. | Likewise.
 S Por [favor]. | Please.
 S [Muchas] gracias. | Thank you very much.
 S De [nada]. | You're welcome.
 S Con [permiso]. | Excuse me. (to get past someone)
-S Perdón. | Sorry. | Disculpe ; Disculpa
+S [Perdón]. | Sorry. | Disculpe ; Disculpa
 S [Hasta] luego. | See you later. | Nos vemos luego
 S Nos vemos [mañana]. | See you tomorrow. | Hasta mañana
 S Que te vaya [bien]. | Take care. (when parting)
@@ -55,7 +55,7 @@ S Sí, [claro]. | Yes, of course.
 S [Está] bien. | It's fine. / OK.
 S No hay [problema]. | No problem.
 S Un [momento], por favor. | One moment, please.
-S ¿Mande? | Pardon? (polite, Mexican)
+S ¿[Mande]? | Pardon? (polite, Mexican)
 S [Necesito] ayuda. | I need help. | Yo necesito ayuda
 
 LESSON me-llamo | Me llamo | Introducing yourself | person
@@ -242,7 +242,7 @@ S [Otro] taco, por favor. | Another taco, please. | | d: Otra, Un otro, Otros
 S ¿Cuánto le [debo]? | How much do I owe you? (formal)
 S Son [noventa] pesos. | It's ninety pesos.
 S Quédese con el [cambio]. | Keep the change. (formal)
-S Provecho. | Enjoy your meal. | Buen provecho
+S [Provecho]. | Enjoy your meal. | Buen provecho
 DIALOGUE Tacos al pastor | It's late and you're hungry in Roma.
 A Buenas noches. ¿Qué le damos? | Good evening. What can we get you?
 B ¿Me da dos tacos al pastor, por favor? | Can I have two tacos al pastor, please?
@@ -452,7 +452,7 @@ S Te [mando] un mensaje. | I'll send you a message. | | d: manda, mandas, mandan
 S ¿[Vienes] a la fiesta? | Are you coming to the party? (informal) | | d: Vengo, Viene, Vienen
 S [Ahorita] vengo. | I'll be right back.
 S Nos vemos el [lunes]. | See you on Monday.
-S ¡Salud! | Cheers!
+S ¡[Salud]! | Cheers!
 DIALOGUE Rooftop party | You start talking to Valeria at a party in Condesa.
 A ¿Qué onda? Soy Valeria. | What's up? I'm Valeria.
 B Hola, me llamo Alex. Mucho gusto. | Hi, my name is Alex. Nice to meet you.

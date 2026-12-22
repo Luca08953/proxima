@@ -33,6 +33,10 @@ About 16 sentences per lesson is one day. If `d:` is left out, wrong choices com
 
 Progress is tied to the Spanish text of a sentence and to the lesson id. New content never touches progress; rewording a sentence makes it new again.
 
+## Exercise types
+
+Each new sentence goes through all of these once in its lesson, then through one per review, rotating: build from word boxes, fill in the blank, hear it and write English, hear it and write Spanish, say it from English, write it from English. That is why every sentence needs one [blank] word.
+
 ## Rules for the content
 
 Mexican Spanish, everyday use first, *tú* for peers and *usted* for staff, English marked (formal) or (informal) when it matters.

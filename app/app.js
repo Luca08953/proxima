@@ -58,11 +58,12 @@ const slow = (key, es) => `<button class="link" data-act="slow" data-arg="${key}
 const dots = id => { const c = S.cards[id]; return `<span class="dots" role="img" aria-label="Strength ${c ? c.st + 1 : 0} of 6">${E.LADDER.map((_, i) => `<i class="${c && i <= c.st ? 'f' : ''}"></i>`).join('')}</span>`; };
 const phrase = s => `<div class="phrase">${snd(s.id, s.es)}<div><div class="es" lang="es">${tapWords(s.es)}</div><div class="soft small">${esc(s.en)}</div></div>${dots(s.id)}</div>`;
 const tabs = on => `<nav class="tabs">${[['home', 'Learn', 'map'], ['phrases', 'Phrases', 'list'], ['settings', 'Settings', 'gear']].map(([a, t, i]) => `<button data-act="${a}" class="${a === on ? 'on' : ''}" ${a === on ? 'aria-current="page"' : ''}>${icon[i]}${t}</button>`).join('')}</nav>`;
-let view = 'home', query = '';
+let view = 'home', query = '', updated = false;
 const show = (html, top = true) => { document.querySelector('.pop')?.remove(); root.innerHTML = html; if (top) scrollTo(0, 0); };
 
 // ---------- pages ----------
 function Home() {
+  if (updated) return location.reload(); // a new version is ready
   view = 'home'; const t = today(), n = next(), min = Math.floor(t.ms / 6e4), goal = S.set.goal;
   const days = Math.round((new Date(S.set.date + 'T00:00') - new Date().setHours(0, 0, 0, 0)) / E.DAY), xp = Object.values(S.days).reduce((a, d) => a + d.xp, 0);
   show(`<main class="page"><div class="top"><h1>${days > 0 ? `${plural(days, 'day')} to Mexico City` : '¡Ya estás en México!'}</h1>
@@ -126,7 +127,7 @@ function start(kind, steps, key = '') { S.ses = { kind, key, steps, i: 0, right:
 const startPart = k => { const [id, i] = k.split('#'), l = lessons.find(x => x.id === id); const st = E.lessonSteps(E.parts(l)[i]); start('lesson', i === '0' && l.tip && !S.parts[k] ? [{ t: 'tip', id: st[0].id }, ...st] : st, k); };
 function extra() {
   const it = Object.entries(S.cards).filter(([id]) => sent[id]).sort((a, b) => a[1].st - b[1].st || b[1].miss - a[1].miss).slice(0, 15).map(([id, card]) => ({ s: sent[id], card }));
-  start('extra', E.reviewSteps(it));
+  start('extra', E.reviewSteps(it, Math.random, Math.floor(Math.random() * 6)));
 }
 const frame = (body, foot, p) => `<div class="ex"><div class="exh"><button data-act="quit" aria-label="Close">${icon.close}</button><div class="track" role="progressbar" aria-valuenow="${Math.round(p * 100)}"><i style="width:${Math.max(3, p * 100)}%"></i></div></div><div class="exb">${body}</div><div class="exf" id="foot">${foot}</div></div>`;
 const tilesUI = () => `<div class="ans" lang="es" aria-label="Your answer">${X.pick.map((i, n) => `<button class="tl" data-act="unpick" data-arg="${n}">${X.tl[i]}</button>`).join('')}</div><div class="bank" lang="es">${X.tl.map((w, i) => `<button class="tl ${X.pick.includes(i) ? 'used' : ''}" data-act="pick" data-arg="${i}">${w}</button>`).join('')}</div>`;
@@ -138,16 +139,16 @@ const sayBtn = '<button class="btn" id="say" data-act="check">Show the answer</b
 function Step() {
   view = 'ex'; const q = S.ses; if (q.i >= q.steps.length) return Finish();
   let { t, id } = q.steps[q.i]; const s = sent[id]; if (!s) { q.i++; return Step(); }
-  if (q.noSpeak && t === 'speak') t = 'type'; if (q.noAudio && t === 'listen') t = 'tiles';
-  const pool = home[id].sentences, typed = t === 'type' || (t === 'listen' && q.kind !== 'lesson');
+  if (q.noSpeak && t === 'speak') { if (q.kind === 'lesson') { q.i++; return Step(); } t = 'type'; } // lessons already have a writing step if (q.noAudio && t === 'listen') t = 'tiles';
+  const pool = home[id].sentences, typed = t === 'type' || t === 'listen';
   X = { t, s, typed, tl: E.tiles(s, pool), pick: [], done: false, tries: 0 };
   let body, foot = '<button class="btn" data-act="check" disabled>Check</button>';
   if (t === 'tip') { body = `<h1 lang="es">${esc(home[id].title)}</h1>${tip(home[id].tip)}`; foot = '<button class="btn" data-act="go">Got it</button>'; }
   if (t === 'intro') { body = `<h1>New sentence</h1><div class="mid">${snd(s.id, s.es, 'big')}${slow(s.id, s.es)}</div><div class="es" lang="es">${tapWords(s.es)}</div><p>${esc(s.en)}</p><p class="soft small">Say it out loud once. Tap a word for its meaning.</p>`; foot = '<button class="btn" data-act="go">Continue</button>'; }
   if (t === 'tiles') body = `<h1>Build the sentence</h1><p>${esc(s.en)}</p>${tilesUI()}`;
   if (t === 'type') body = `<h1>Write it in Spanish</h1><p>${esc(s.en)}</p>${typeUI()}`;
-  if (t === 'listen') { body = `<h1>What do you hear?</h1><div class="mid">${snd(s.id, s.es, typed ? 'big med' : 'big')}${slow(s.id, s.es)}</div>${typed ? typeUI() : tilesUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
-  if (t === 'blank') { X.ch = E.choices(s, pool); body = `<h1>Fill in the blank</h1><div class="es" lang="es">${esc(s.es).replace(new RegExp(`(?<![\\p{L}])${s.blank}(?![\\p{L}])`, 'u'), '<span class="gap">&nbsp;</span>')}</div><p>${esc(s.en)}</p><div class="opts" lang="es">${X.ch.map((c, i) => `<button class="tl" data-act="choose" data-arg="${i}">${c}</button>`).join('')}</div>`; foot = ''; }
+  if (t === 'listen') { body = `<h1>What do you hear?</h1><div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>${typeUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
+  if (t === 'blank') { X.ch = E.choices(s, pool); body = `<h1>Fill in the blank</h1><p>${esc(s.en)}</p><div class="es" lang="es">${esc(s.es).replace(new RegExp(`(?<![\\p{L}])${s.blank}(?![\\p{L}])`, 'u'), '<span class="gap">&nbsp;</span>')}</div><div class="opts" lang="es">${X.ch.map((c, i) => `<button class="tl" data-act="choose" data-arg="${i}">${c}</button>`).join('')}</div>`; foot = ''; }
   if (t === 'mean') { body = `<h1>${q.noAudio ? 'What does it mean?' : 'Listen and translate'}</h1>${q.noAudio ? `<div class="es" lang="es">${esc(s.es)}</div>` : `<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>`}${typeUI(true)}`; foot += `<div class="mid"><button class="link" data-act="reveal">I don't know</button>${q.noAudio ? '' : '<button class="link" data-act="noaudio">I can\'t listen now</button>'}</div>`; }
   if (t === 'speak') { body = `<h1>Say it in Spanish</h1><p class="say">${esc(s.en)}</p>${sayUI()}`; foot = sayBtn + '<button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
   show(frame(body, foot, q.i / q.steps.length));
@@ -229,7 +230,7 @@ const act = {
   play: (k, el) => play(k, false, el.dataset.es), slow: (k, el) => play(k, true, el.dataset.es),
   pick: i => { if (!X.done && !X.pick.includes(+i)) { X.pick.push(+i); redraw(); } }, unpick: n => { if (!X.done) { X.pick.splice(+n, 1); redraw(); } },
   acc: c => { const f = $('#in'), a = f.selectionStart; f.setRangeText(c, a, f.selectionEnd, 'end'); f.focus(); f.oninput(); },
-  choose: (i, el) => { if (X.done) return; const w = X.ch[i], ok = w.toLowerCase() === X.s.blank.toLowerCase(); $('.gap').textContent = w; el.style.outline = `3px solid var(--${ok ? 'ok' : 'no'})`; grade(ok); },
+  choose: (i, el) => { if (X.done) return; const w = X.ch[i], ok = w.toLowerCase() === X.s.blank.toLowerCase(); $('.gap').textContent = w; el.classList.add(ok ? 'right' : 'wrong'); if (!ok) $('.opts').children[X.ch.findIndex(c => c.toLowerCase() === X.s.blank.toLowerCase())].classList.add('right'); grade(ok); },
   check: () => {
     if (X.t === 'speak') { const v = $('#in').value.trim(); S.set.dictate = !!v; save(); return v && E.checkSaid(v, X.s) ? grade(true) : reveal(); } // remembers whether to open the keyboard next time
     if (X.t === 'mean') return E.checkEn($('#in').value, X.s.en) ? grade(true) : reveal(); const v = $('#in')?.value ?? X.pick.map(i => X.tl[i]).join(' '), r = E.check(v, X.s, known); if (!X.typed && r.note) r.ok = r.note === 'accent'; grade(r.ok, r);
@@ -260,4 +261,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { las
 Home();
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || location.search.includes('sw')))
+{
+  const had = !!navigator.serviceWorker.controller; // the very first visit is not an update
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; updated = true; if (view === 'home') Home(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {}); }); // iPhones resume the app without restarting it
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage('cache-audio')).catch(() => {});
+}

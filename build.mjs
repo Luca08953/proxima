@@ -43,7 +43,7 @@ function parse(file) {
       const es = c[0].replace(/[[\]]/g, ''), m = c[0].match(/\[(.+?)\]/);
       if (!c[1]) bad('missing English');
       const s = { id: id(es), es, en: c[1] };
-      if (m) s.blank = m[1];
+      if (m) s.blank = m[1]; else bad('mark one [blank] word');
       for (const x of c.slice(2)) {
         if (x.startsWith('d:')) { s.d = x.slice(2).split(',').map(t => t.trim()); if (s.d.includes(s.blank)) bad('answer is also a wrong choice'); if (!m) bad('d: without a [blank]'); }
         else if (x) s.alt = x.split(' ; ').map(t => t.trim());
