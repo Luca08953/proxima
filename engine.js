@@ -68,25 +68,34 @@ export function streak(days, now = Date.now()) {
 export const parts = l => { const n = l.sentences.length, size = Math.ceil(n / Math.max(1, Math.round(n / 8))); return Array.from({ length: Math.ceil(n / size) }, (_, i) => l.sentences.slice(i * size, (i + 1) * size)); };
 
 // Every sentence goes through every type in its lesson, and rotates through all of them again in reviews.
-export const TYPES = ['tiles', 'blank', 'mean', 'listen', 'speak', 'type'];
-// Small groups first: hear it, build it, fill the gap, translate it by ear. Then the hardest three, mixed, so the same task never repeats eight times in a row.
+export const TYPES = ['tiles', 'blank', 'listen', 'mean', 'speak', 'type'];
+// Splits a list into even chunks of about n, never leaving one sentence alone
+const chunks = (a, n) => { const k = Math.max(1, Math.floor(a.length / n)); return Array.from({ length: k }, (_, i) => a.slice(Math.floor(i * a.length / k), Math.floor((i + 1) * a.length / k))); };
+// Small groups first: meet it, build it, fill the gap, write what you hear, then translate it by ear. At the end, say and write
+// everything from English, mixed. The same sentence never comes twice in a row.
 export function lessonSteps(sents, r = Math.random) {
   const out = [], step = (t, s) => out.push({ t, id: s.id });
-  for (let g = 0; g < sents.length; g += 4) {
-    const grp = sents.slice(g, g + 4);
-    for (let i = 0; i < grp.length; i += 2) {
-      const pair = grp.slice(i, i + 2);
-      pair.forEach(s => step('intro', s)); shuffle(pair, r).forEach(s => step('tiles', s));
-    }
-    shuffle(grp, r).forEach(s => step('blank', s));
-    shuffle(grp, r).forEach(s => step('mean', s));
+  const apart = a => { // shuffled, with the sentence just seen moved to the end
+    const b = shuffle(a, r), at = b.findIndex(s => s.id === out.at(-1)?.id); if (at >= 0) b.push(...b.splice(at, 1)); return b;
+  };
+  for (const grp of chunks(sents, 4)) {
+    for (const few of chunks(grp, 2)) { few.forEach(s => step('intro', s)); apart(few).forEach(s => step('tiles', s)); }
+    for (const t of ['blank', 'listen', 'mean']) apart(grp).forEach(s => step(t, s));
   }
-  const last = shuffle(sents, r), hard = ['listen', 'speak', 'type'];
-  for (let n = 0; n < 3; n++) last.forEach((s, i) => step(hard[(i + n) % 3], s));
+  const last = apart(sents), end = ['speak', 'type'];
+  for (let n = 0; n < 2; n++) last.forEach((s, i) => step(end[(i + n) % 2], s));
   return out;
 }
+// A missed exercise comes back about four steps later, with other sentences on both sides
+export function requeue(steps, i, r = Math.random) {
+  const again = { ...steps[i] }, other = x => x?.id !== again.id;
+  for (let at = Math.min(i + 4, steps.length); at <= steps.length; at++) if (at > i + 1 && other(steps[at - 1]) && other(steps[at])) { steps.splice(at, 0, again); return; }
+  for (let at = steps.length; at > i + 1; at--) if (other(steps[at - 1]) && other(steps[at])) { steps.splice(at, 0, again); return; }
+  const fill = shuffle(steps.filter(s => other(s) && TYPES.includes(s.t)), r)[0]; // nothing left in between: repeat another one first
+  if (fill) steps.push({ ...fill }); steps.push(again);
+}
 // One exercise per sentence: the next type in its own rotation, so six reviews cover all six
-const ROTATION = ['mean', 'speak', 'type', 'listen', 'blank', 'tiles'];
+const ROTATION = ['listen', 'mean', 'speak', 'type', 'blank', 'tiles'];
 export function reviewSteps(items, r = Math.random, shift = 0) {
   return shuffle(items, r).map(({ s, card }) => {
     const own = [...s.id].reduce((a, c) => a + c.charCodeAt(0), 0);

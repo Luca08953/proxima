@@ -185,7 +185,7 @@ function rate(ok) {
 function apply(ok) {
   const { s } = X, q = S.ses, d = today(); tick();
   if (q.kind === 'review' && !q.graded[s.id]) { S.cards[s.id] = E.schedule(S.cards[s.id], ok); q.graded[s.id] = 1; d.rev++; }
-  if (ok) { q.right++; d.xp += 10; } else { q.wrong++; q.steps.splice(Math.min(q.i + 4, q.steps.length), 0, { t: X.t, id: s.id }); }
+  if (ok) { q.right++; d.xp += 10; } else { q.wrong++; E.requeue(q.steps, q.i); }
   q.i++; save();
 }
 function Finish() {
