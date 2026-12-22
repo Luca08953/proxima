@@ -30,6 +30,12 @@ test('streak survives until today is over', () => {
   const t = new Date(2027, 0, 5, 12).getTime(); const d = { '2027-01-04': { xp: 5 }, '2027-01-03': { xp: 5 } };
   assert.equal(E.streak(d, t), 2); assert.equal(E.streak({ ...d, '2027-01-05': { xp: 1 } }, t), 3); assert.equal(E.streak(d, new Date(2027, 0, 6, 1).getTime()), 0);
 });
+test('dictated Spanish', () => {
+  for (const s of all) for (const o of [s.es, ...(s.alt || [])]) assert.ok(E.checkSaid(o.toLowerCase(), s), o);
+  const by = es => all.find(s => s.es.startsWith(es));
+  assert.ok(E.checkSaid('Son 90 pesos.', by('Son noventa'))); assert.ok(E.checkSaid('Mi número es 5582.', by('Mi número'))); assert.ok(E.checkSaid('no se', by('No sé')));
+  assert.equal(E.checkSaid('Quiere un café, por favor.', by('Quiero un café')), false); assert.equal(E.checkSaid('', by('No sé')), false);
+});
 test('typed English', () => {
   for (const s of all) assert.ok(E.checkEn(s.en.split(' / ')[0], s.en), s.en);
   assert.ok(E.checkEn("im hungry", "I'm hungry.")); assert.ok(E.checkEn('I am from Switzerland', "I'm from Switzerland.")); assert.ok(E.checkEn('Hello, how are you', 'Hi, how are you? (informal)')); assert.ok(E.checkEn('i can’t today', "I can't today."));
