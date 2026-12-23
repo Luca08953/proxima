@@ -139,19 +139,20 @@ const sayBtn = '<button class="btn" id="say" data-act="check">Show the answer</b
 function Step() {
   view = 'ex'; const q = S.ses; if (q.i >= q.steps.length) return Finish();
   let { t, id } = q.steps[q.i]; const s = sent[id]; if (!s) { q.i++; return Step(); }
-  if (q.noSpeak && t === 'speak') { if (q.kind === 'lesson') { q.i++; return Step(); } t = 'type'; } // lessons already have a writing step if (q.noAudio && t === 'listen') t = 'tiles';
+  if (q.noSpeak && t === 'speak') { if (q.kind === 'lesson') { q.i++; return Step(); } t = 'type'; } // lessons already have a writing step
+  if (q.noAudio && t === 'listen') t = 'tiles';
   const pool = home[id].sentences, typed = t === 'type' || t === 'listen';
   X = { t, s, typed, tl: E.tiles(s, pool), pick: [], done: false, tries: 0 };
   let body, foot = '<button class="btn" data-act="check" disabled>Check</button>';
   if (t === 'tip') { body = `<h1 lang="es">${esc(home[id].title)}</h1>${tip(home[id].tip)}`; foot = '<button class="btn" data-act="go">Got it</button>'; }
-  if (t === 'intro') { body = `<h1>New sentence</h1><div class="mid">${snd(s.id, s.es, 'big')}${slow(s.id, s.es)}</div><div class="es" lang="es">${tapWords(s.es)}</div><p>${esc(s.en)}</p><p class="soft small">Say it out loud once. Tap a word for its meaning.</p>`; foot = '<button class="btn" data-act="go">Continue</button>'; }
-  if (t === 'tiles') body = `<h1>Build the sentence</h1><p>${esc(s.en)}</p>${tilesUI()}`;
-  if (t === 'type') body = `<h1>Write it in Spanish</h1><p>${esc(s.en)}</p>${typeUI()}`;
-  if (t === 'listen') { body = `<h1>What do you hear?</h1><div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>${typeUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
-  if (t === 'blank') { X.ch = E.choices(s, pool); body = `<h1>Fill in the blank</h1><p>${esc(s.en)}</p><div class="es" lang="es">${esc(s.es).replace(new RegExp(`(?<![\\p{L}])${s.blank}(?![\\p{L}])`, 'u'), '<span class="gap">&nbsp;</span>')}</div><div class="opts" lang="es">${X.ch.map((c, i) => `<button class="tl" data-act="choose" data-arg="${i}">${c}</button>`).join('')}</div>`; foot = ''; }
-  if (t === 'mean') { body = `<h1>${q.noAudio ? 'What does it mean?' : 'Listen and translate'}</h1>${q.noAudio ? `<div class="es" lang="es">${esc(s.es)}</div>` : `<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>`}${typeUI(true)}`; foot += `<div class="mid"><button class="link" data-act="reveal">I don't know</button>${q.noAudio ? '' : '<button class="link" data-act="noaudio">I can\'t listen now</button>'}</div>`; }
-  if (t === 'speak') { body = `<h1>Say it in Spanish</h1><p class="say">${esc(s.en)}</p>${sayUI()}`; foot = sayBtn + '<button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
-  show(frame(body, foot, q.i / q.steps.length));
+  if (t === 'intro') { body = `<h1 class="task">New sentence</h1><div class="mid">${snd(s.id, s.es, 'big')}${slow(s.id, s.es)}</div><div class="es" lang="es">${tapWords(s.es)}</div><p class="ask">${esc(s.en)}</p><p class="soft small">Say it out loud once. Tap a word for its meaning.</p>`; foot = '<button class="btn" data-act="go">Continue</button>'; }
+  if (t === 'tiles') body = `<h1 class="task">Build the sentence</h1><p class="ask">${esc(s.en)}</p>${tilesUI()}`;
+  if (t === 'type') body = `<h1 class="task">Write it in Spanish</h1><p class="ask">${esc(s.en)}</p>${typeUI()}`;
+  if (t === 'listen') { body = `<h1 class="task">What do you hear?</h1><div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>${typeUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
+  if (t === 'blank') { X.ch = E.choices(s, pool); body = `<h1 class="task">Fill in the blank</h1><p class="ask">${esc(s.en)}</p><div class="es" lang="es">${esc(s.es).replace(new RegExp(`(?<![\\p{L}])${s.blank}(?![\\p{L}])`, 'u'), '<span class="gap">&nbsp;</span>')}</div><div class="opts" lang="es">${X.ch.map((c, i) => `<button class="tl" data-act="choose" data-arg="${i}">${c}</button>`).join('')}</div>`; foot = ''; }
+  if (t === 'mean') { body = `<h1 class="task">${q.noAudio ? 'What does it mean?' : 'Listen and translate'}</h1>${q.noAudio ? `<div class="es" lang="es">${esc(s.es)}</div>` : `<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>`}${typeUI(true)}`; foot += `<div class="mid"><button class="link" data-act="reveal">I don't know</button>${q.noAudio ? '' : '<button class="link" data-act="noaudio">I can\'t listen now</button>'}</div>`; }
+  if (t === 'speak') { body = `<h1 class="task">Say it in Spanish</h1><p class="ask">${esc(s.en)}</p>${sayUI()}`; foot = sayBtn + '<button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
+  show(frame(body, foot, q.i / q.steps.length)); $('.ex').classList.add('t-' + t);
   if (t === 'intro' || t === 'listen' || (t === 'mean' && !q.noAudio)) play(s.id, false, s.es); else hush();
   bindType();
 }
