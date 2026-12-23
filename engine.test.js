@@ -23,12 +23,26 @@ test('every sentence accepts its own answer, and its tiles and blank work', () =
 });
 test('schedule climbs and falls', () => {
   const now = new Date(2027, 0, 5, 23).getTime(); let c = E.schedule(null, true, now);
-  assert.equal(E.isDue(c, now), false); assert.equal(E.isDue(c, new Date(2027, 0, 6, 1).getTime()), true);
+  assert.equal(E.isDue(c, now), false); assert.equal(E.isDue(c, new Date(2027, 0, 6, 3, 59).getTime()), false); assert.equal(E.isDue(c, new Date(2027, 0, 6, 4).getTime()), true);
   for (let i = 0; i < 9; i++) c = E.schedule(c, true, now); assert.equal(c.st, 5); assert.equal(E.schedule(c, false, now).st, 3);
 });
 test('streak survives until today is over', () => {
   const t = new Date(2027, 0, 5, 12).getTime(); const d = { '2027-01-04': { xp: 5 }, '2027-01-03': { xp: 5 } };
-  assert.equal(E.streak(d, t), 2); assert.equal(E.streak({ ...d, '2027-01-05': { xp: 1 } }, t), 3); assert.equal(E.streak(d, new Date(2027, 0, 6, 1).getTime()), 0);
+  assert.equal(E.streak(d, t), 2); assert.equal(E.streak({ ...d, '2027-01-05': { xp: 1 } }, t), 3); assert.equal(E.streak(d, new Date(2027, 0, 6, 1).getTime()), 2); assert.equal(E.streak(d, new Date(2027, 0, 6, 4).getTime()), 0);
+});
+test('a day ends at 4 in the morning', () => {
+  assert.equal(E.dayKey(new Date(2027, 0, 1, 3, 59)), '2026-12-31'); assert.equal(E.dayKey(new Date(2027, 0, 1, 4)), '2027-01-01');
+  assert.equal(new Date(E.schedule(null, true, new Date(2027, 0, 6, 1).getTime()).due).getTime(), new Date(2027, 0, 6, 4).getTime());
+  for (const [m, d] of [[2, 28], [9, 31]]) for (let h = 0; h < 72; h++) { const t = new Date(2027, m, d - 1, h, 30); const x = new Date(t.getTime()); if (x.getHours() < 4) x.setDate(x.getDate() - 1); assert.equal(E.dayKey(t).slice(8), String(x.getDate()).padStart(2, '0')); } // clock changes
+});
+test('old progress moves to the 4 o\'clock day once', () => {
+  const now = new Date(2026, 11, 24, 0, 20).getTime(), o = E.moveDayStart({ cards: { a: { due: new Date(2026, 11, 25).getTime() } }, days: { '2026-12-23': { xp: 50, ms: 100 }, '2026-12-24': { xp: 20, ms: 10, neu: 1 } } }, now);
+  assert.equal(o.cards.a.due, new Date(2026, 11, 25, 4).getTime()); assert.deepEqual(o.days, { '2026-12-23': { xp: 70, ms: 110, neu: 1 } }); assert.equal(o.from4, 1);
+  const p = E.moveDayStart({ cards: {}, days: { '2026-12-23': { xp: 50 }, '2026-12-24': { xp: 20 } } }, new Date(2026, 11, 24, 12).getTime()); assert.equal(p.days['2026-12-24'].xp, 20);
+});
+test('longest streak and calendar month', () => {
+  const x = { xp: 10 }; assert.equal(E.longest({}), 0); assert.equal(E.longest({ '2026-12-30': x, '2026-12-31': x, '2027-01-01': x, '2027-01-03': x, '2027-01-04': { xp: 0 } }), 3);
+  const m = E.monthDays('2026-12'); assert.equal(m.indexOf('2026-12-01'), 1); assert.equal(m.length, 32); assert.equal(E.monthDays('2027-02').filter(Boolean).length, 28);
 });
 test('dictated Spanish', () => {
   for (const s of all) for (const o of [s.es, ...(s.alt || [])]) assert.ok(E.checkSaid(o.toLowerCase(), s), o);

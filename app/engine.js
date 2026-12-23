@@ -4,8 +4,10 @@ export const words = s => s.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ||
 export const strip = s => s.normalize('NFD').replace(/(n)\u0303|[\u0300-\u036f]/gi, (m, n) => n ? n + '\u0303' : '').normalize('NFC');
 export const norm = s => words(s.toLowerCase().normalize('NFC')).join(' ');
 export const shuffle = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-export const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const startOfDay = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+// A study day runs from 4 in the morning to 4 the next morning, so practising after midnight still counts for the evening
+export const DAY_START = 4;
+export const dayKey = (t = Date.now()) => { const d = new Date(t); d.setHours(d.getHours() - DAY_START); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const startOfDay = t => { const d = new Date(t); if (d.getHours() < DAY_START) d.setDate(d.getDate() - 1); d.setHours(DAY_START, 0, 0, 0); return d.getTime(); };
 const addDays = (t, n) => { const d = new Date(startOfDay(t)); d.setDate(d.getDate() + n); return d.getTime(); };
 
 function oneEdit(a, b) {
@@ -62,6 +64,24 @@ export function streak(days, now = Date.now()) {
   if (!days[dayKey(t)]?.xp) t = addDays(t, -1);
   while (days[dayKey(t)]?.xp) { n++; t = addDays(t, -1); }
   return n;
+}
+
+export function longest(days) {
+  let best = 0, n = 0, prev = '';
+  for (const k of Object.keys(days).filter(k => days[k].xp).sort()) { const [y, m, d] = k.split('-'); n = prev && dayKey(new Date(y, m - 1, d - 1, 12)) === prev ? n + 1 : 1; prev = k; best = Math.max(best, n); }
+  return best;
+}
+// The day keys of a month ('2026-12'), with empty places first so that weeks start on Monday
+export function monthDays(ym) {
+  const [y, m] = ym.split('-').map(Number), lead = (new Date(y, m - 1, 1).getDay() + 6) % 7, n = new Date(y, m, 0).getDate();
+  return [...Array(lead).fill(null), ...Array.from({ length: n }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`)];
+}
+// One-time change for progress saved when days still ended at midnight
+export function moveDayStart(o, now = Date.now()) {
+  for (const c of Object.values(o.cards || {})) { const d = new Date(c.due); if (d.getHours() < DAY_START) c.due = d.setHours(DAY_START, 0, 0, 0); }
+  const d = new Date(now), old = dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)), key = dayKey(now), days = o.days || {};
+  if (old !== key && days[old]) { const a = days[key] || {}, b = days[old]; days[key] = Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, (a[k] || 0) + (b[k] || 0)])); delete days[old]; }
+  o.from4 = 1; return o;
 }
 
 // Splits a lesson into even parts of about 8 sentences

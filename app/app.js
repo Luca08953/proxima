@@ -7,11 +7,13 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 // ---------- saved progress ----------
 const KEY = 'proxima.v1';
-const fresh = () => ({ v: 1, cards: {}, parts: {}, dlg: {}, days: {}, set: { goal: 30, date: '2027-03-02', dmode: 'build' }, ses: null });
-const load = o => { const f = fresh(); return { ...f, ...o, set: { ...f.set, ...o?.set } }; };
+const fresh = () => ({ v: 1, cards: {}, parts: {}, dlg: {}, days: {}, from4: 1, set: { goal: 30, date: '2027-03-02', dmode: 'build' }, ses: null });
+const load = o => { const f = fresh(); if (o && !o.from4) E.moveDayStart(o); return { ...f, ...o, set: { ...f.set, ...o?.set } }; };
 let S; try { S = load(JSON.parse(localStorage.getItem(KEY))); } catch { S = fresh(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { alert('Your phone could not save your progress. Free up some storage, then export a backup in Settings.'); } };
-const today = () => S.days[E.dayKey()] ??= { xp: 0, ms: 0, neu: 0, rev: 0 };
+const today = () => S.days[E.dayKey()] ??= { xp: 0, ms: 0, neu: 0, rev: 0, ok: 0, no: 0, goal: S.set.goal };
+const mins = ms => { const m = Math.floor(ms / 6e4); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+const sum = (ds, k) => ds.reduce((a, d) => a + (d[k] || 0), 0);
 
 // ---------- course ----------
 const { courses, gloss } = await (await fetch('data/courses.json')).json();
@@ -57,7 +59,7 @@ const snd = (key, es, cls = '') => `<button class="snd ${cls}" data-act="play" d
 const slow = (key, es) => `<button class="link" data-act="slow" data-arg="${key}" data-es="${esc(es)}">Slower</button>`;
 const dots = id => { const c = S.cards[id]; return `<span class="dots" role="img" aria-label="Strength ${c ? c.st + 1 : 0} of 6">${E.LADDER.map((_, i) => `<i class="${c && i <= c.st ? 'f' : ''}"></i>`).join('')}</span>`; };
 const phrase = s => `<div class="phrase">${snd(s.id, s.es)}<div><div class="es" lang="es">${tapWords(s.es)}</div><div class="soft small">${esc(s.en)}</div></div>${dots(s.id)}</div>`;
-const tabs = on => `<nav class="tabs">${[['home', 'Learn', 'map'], ['phrases', 'Phrases', 'list'], ['settings', 'Settings', 'gear']].map(([a, t, i]) => `<button data-act="${a}" class="${a === on ? 'on' : ''}" ${a === on ? 'aria-current="page"' : ''}>${icon[i]}${t}</button>`).join('')}</nav>`;
+const tabs = on => `<nav class="tabs">${[['home', 'Learn', 'map'], ['phrases', 'Phrases', 'list'], ['stats', 'Stats', 'chart'], ['settings', 'Settings', 'gear']].map(([a, t, i]) => `<button data-act="${a}" class="${a === on ? 'on' : ''}" ${a === on ? 'aria-current="page"' : ''}>${icon[i]}${t}</button>`).join('')}</nav>`;
 let view = 'home', query = '', updated = false;
 const show = (html, top = true) => { document.querySelector('.pop')?.remove(); root.innerHTML = html; if (top) scrollTo(0, 0); };
 
@@ -65,9 +67,9 @@ const show = (html, top = true) => { document.querySelector('.pop')?.remove(); r
 function Home() {
   if (updated) return location.reload(); // a new version is ready
   view = 'home'; const t = today(), n = next(), min = Math.floor(t.ms / 6e4), goal = S.set.goal;
-  const days = Math.round((new Date(S.set.date + 'T00:00') - new Date().setHours(0, 0, 0, 0)) / E.DAY), xp = Object.values(S.days).reduce((a, d) => a + d.xp, 0);
+  const days = Math.round((new Date(S.set.date + 'T00:00') - new Date(E.dayKey() + 'T00:00')) / E.DAY), xp = sum(Object.values(S.days), 'xp'), run = E.streak(S.days);
   show(`<main class="page"><div class="top"><h1>${days > 0 ? `${plural(days, 'day')} to Mexico City` : '¡Ya estás en México!'}</h1>
-    <div class="stats"><span aria-label="Streak in days">${icon.flame}${E.streak(S.days)}</span><span aria-label="Points">${icon.star}${xp}</span></div></div>
+    <button class="stats" data-act="stats" aria-label="${plural(run, 'day')} in a row, ${xp} points. Open statistics"><span><b>${icon.flame}${run}</b>${run === 1 ? 'day' : 'days'} in a row</span><span><b>${icon.star}${xp}</b>points</span></button></div>
   <section class="card today">${S.ses ? `<div><h2>Pick up where you left off</h2><p class="soft">${S.ses.steps.length - S.ses.i} exercises left.</p></div><button class="btn" data-act="resume">Continue</button><button class="btn quiet" data-act="drop">Leave this session</button>`
     : n ? `<div><h2>Next up</h2><p class="soft">${esc(n.sub)}</p></div><button class="btn" data-act="${n.act}" data-arg="${n.arg || ''}">${esc(n.label)}</button>`
     : `<div><h2>You finished every station</h2><p class="soft">Reviews keep coming. It's time to add the next weeks.</p></div>`}
@@ -95,15 +97,36 @@ function Phrases() {
   view = 'phrases'; show(`<main class="page"><h1>Phrases</h1><p class="soft" style="margin:4px 0 14px">Look something up when you need it. Tap a word for its meaning.</p><input type="search" id="q" placeholder="Search English or Spanish" aria-label="Search phrases" value="${esc(query)}"><div id="list">${phraseList()}</div></main>${tabs('phrases')}`);
   $('#q').oninput = e => { query = e.target.value; $('#list').innerHTML = phraseList(); };
 }
+let month = '', picked = ''; // what the calendar shows
+function Stats(top = true) {
+  view = 'stats'; const now = E.dayKey(), days = Object.keys(S.days).filter(k => S.days[k].xp).sort(), all = Object.values(S.days);
+  month ||= now.slice(0, 7); picked ||= now;
+  const run = E.streak(S.days), doneToday = !!S.days[now]?.xp, xp = sum(all, 'xp'), first = (days[0] || now).slice(0, 7), date = (k, o) => new Date(k + 'T12:00').toLocaleDateString('en-GB', o);
+  const met = d => d.ms >= (d.goal || S.set.goal) * 6e4, inMonth = days.filter(k => k.startsWith(month)), d = S.days[picked], did = d && (d.xp || d.ms >= 6e4);
+  const cell = k => { if (!k) return '<i></i>'; const x = S.days[k], on = x?.xp, full = on && met(x); return `<button data-act="day" data-arg="${k}" class="${full ? 'full' : on ? 'on' : ''} ${k === now ? 'now' : ''} ${k === picked ? 'sel' : ''}" ${k > now ? 'disabled' : ''} ${k === picked ? 'aria-pressed="true"' : ''} aria-label="${date(k, { day: 'numeric', month: 'long' })}, ${full ? 'daily goal reached' : on ? 'practiced' : 'no practice'}">${+k.slice(8)}</button>`; };
+  const c = Object.entries(S.cards).filter(([id]) => sent[id]).map(x => x[1]), total = Object.keys(sent).length, strong = c.filter(x => x.st >= 3).length, learning = c.length - strong;
+  const right = sum(all, 'ok'), wrong = sum(all, 'no'); // counted per day since the Stats page exists
+  const line = (a, b) => `<div class="row"><dt>${a}</dt><dd>${b}</dd></div>`;
+  show(`<main class="page"><h1>Stats</h1>
+  <section class="two"><div class="card"><b class="num">${icon.flame}${run}</b><h2>${run === 1 ? 'Day' : 'Days'} in a row</h2><p class="soft small">${run && !doneToday ? 'Practice today to keep it going.' : days.length ? `Your longest is ${plural(E.longest(S.days), 'day')}.` : 'One right answer starts it.'}</p></div>
+  <div class="card"><b class="num">${icon.star}${xp}</b><h2>Points</h2><p class="soft small">You get 10 for every right answer.</p></div></section>
+  <section class="card cal"><div class="row"><button data-act="month" data-arg="-1" aria-label="Previous month" ${month <= first ? 'disabled' : ''}>${icon.left}</button><h2>${date(month + '-01', { month: 'long', year: 'numeric' })}</h2><button data-act="month" data-arg="1" aria-label="Next month" ${month >= now.slice(0, 7) ? 'disabled' : ''}>${icon.right}</button></div>
+    <div class="grid">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(x => `<span>${x}</span>`).join('')}${E.monthDays(month).map(cell).join('')}</div>
+    <div class="key small"><span><i class="on"></i>Practiced</span><span><i class="full"></i>Daily goal reached</span></div>
+    <div class="picked"><h2>${picked === now ? 'Today' : date(picked, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${did ? `<dl>${line('Time', mins(d.ms))}${line('Points', d.xp)}${line('New sentences', d.neu || 0)}${line('Sentences reviewed', d.rev || 0)}</dl>` : `<p class="soft">${picked === now ? 'No practice yet today.' : 'No practice on this day.'}</p>`}</div>
+    <p class="soft small">${plural(inMonth.length, 'day')} practiced this month, ${mins(sum(inMonth.map(k => S.days[k]), 'ms'))} in total. A day ends at 4 in the morning.</p></section>
+  <section class="card know"><h2>Your ${total} sentences</h2><div class="split" aria-hidden="true"><i style="flex:${strong}"></i><i style="flex:${learning}"></i><i style="flex:${total - c.length}"></i></div>
+    <dl>${line('<i></i>Well known', strong)}${line('<i></i>Still learning', learning)}${line('<i></i>Not started', total - c.length)}</dl><p class="soft small">A sentence is well known after three correct reviews. Mistakes move it back.</p></section>
+  <section class="card"><h2>All time</h2><dl>${line('Days practiced', days.length)}${line('Time studied', mins(sum(all, 'ms')))}${line('Right answers', right + wrong ? `${Math.round(right / (right + wrong) * 100)}%` : 'No data yet')}${line('Reviews ready now', due().length)}</dl></section></main>${tabs('stats')}`, top);
+}
 async function Settings() {
-  view = 'settings'; const c = Object.values(S.cards), strong = c.filter(x => x.st >= 3).length, mins = Math.round(Object.values(S.days).reduce((a, d) => a + d.ms, 0) / 6e4);
+  view = 'settings';
   show(`<main class="page"><h1>Settings</h1>
-  <section class="card" style="margin-top:16px"><h2>Your progress</h2><p>${c.length} of ${Object.keys(sent).length} sentences started, ${strong} well known. ${plural(mins, 'minute')} studied in total.</p></section>
   <section class="sect"><label class="set">Daily goal<select id="goal">${[15, 30, 45, 60].map(m => `<option value="${m}" ${m === S.set.goal ? 'selected' : ''}>${m} minutes</option>`).join('')}</select></label>
   <label class="set">Moving day<input type="date" id="date" value="${S.set.date}"></label></section>
   <section class="sect"><h2>Backup</h2><p class="soft">Your progress is stored only on this phone. Save a copy to Files now and then.</p><button class="btn quiet" data-act="export">Save a backup</button><button class="btn quiet" data-act="import">Restore a backup</button><input type="file" id="file" accept=".json,application/json" hidden></section>
   <section class="sect"><h2>Offline</h2><p class="soft" id="off">Checking offline audio…</p></section></main>${tabs('settings')}`);
-  $('#goal').onchange = e => { S.set.goal = +e.target.value; save(); };
+  $('#goal').onchange = e => { S.set.goal = +e.target.value; today().goal = S.set.goal; save(); };
   $('#date').onchange = e => { if (e.target.value) { S.set.date = e.target.value; save(); } };
   $('#file').onchange = async e => {
     try { const o = JSON.parse(await e.target.files[0].text()); if (o.v !== 1 || typeof o.cards !== 'object' || !o.days) throw 0;
@@ -186,7 +209,7 @@ function rate(ok) {
 function apply(ok) {
   const { s } = X, q = S.ses, d = today(); tick();
   if (q.kind === 'review' && !q.graded[s.id]) { S.cards[s.id] = E.schedule(S.cards[s.id], ok); q.graded[s.id] = 1; d.rev++; }
-  if (ok) { q.right++; d.xp += 10; } else { q.wrong++; E.requeue(q.steps, q.i); }
+  if (ok) { q.right++; d.xp += 10; d.ok = (d.ok || 0) + 1; } else { q.wrong++; d.no = (d.no || 0) + 1; E.requeue(q.steps, q.i); }
   q.i++; save();
 }
 function Finish() {
@@ -214,7 +237,7 @@ function Turn() {
   show(html); const b = $('.exb'); b.scrollTop = n ? b.scrollHeight : 0;
   if (t.who === 'A') play(t.a, false, t.es); else if (D.n && !speak) hush(); bindType();
 }
-const score = ok => { tick(); ok ? (D.right++, today().xp += 10) : D.wrong++; save(); };
+const score = ok => { tick(); ok ? (D.right++, today().xp += 10, today().ok = (today().ok || 0) + 1) : (D.wrong++, today().no = (today().no || 0) + 1); save(); };
 function dlgGrade(ok) {
   const { s } = X; score(ok);
   $('#mine').querySelectorAll('button').forEach(b => b.disabled = true);
@@ -224,7 +247,8 @@ function dlgGrade(ok) {
 
 // ---------- taps ----------
 const act = {
-  home: Home, phrases: Phrases, settings: Settings, lesson: Lesson, part: startPart, dlg: Dialogue, extra,
+  home: Home, phrases: Phrases, settings: Settings, stats: () => { month = picked = ''; Stats(); }, day: k => { picked = k; Stats(false); },
+  month: n => { const [y, m] = month.split('-'); month = E.dayKey(new Date(y, m - 1 + +n, 1, 12)).slice(0, 7); Stats(false); }, lesson: Lesson, part: startPart, dlg: Dialogue, extra,
   review: () => start('review', E.reviewSteps(due().slice(0, 20))), resume: () => { last = Date.now(); Step(); },
   drop: () => { if (confirm('Leave this session? Its remaining exercises will be discarded.')) { S.ses = null; save(); Home(); } },
   quit: () => { hush(); last = 0; save(); Home(); },
