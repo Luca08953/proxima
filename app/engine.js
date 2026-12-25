@@ -123,6 +123,11 @@ export function reviewSteps(items, r = Math.random, shift = 0) {
   });
 }
 
+// Free practice: every sentence once, with the chosen types spread evenly and mixed
+export function practiceSteps(sents, types, r = Math.random) {
+  const ts = shuffle(types, r); return shuffle(shuffle(sents, r).map((s, i) => ({ t: ts[i % ts.length], id: s.id })), r);
+}
+
 export function tiles(s, pool, r = Math.random) {
   const w = tileWords(s.es), own = new Set(w.map(x => x.toLowerCase()));
   const extra = [...new Set(pool.flatMap(x => tileWords(x.es)))].filter(x => !own.has(x.toLowerCase()));

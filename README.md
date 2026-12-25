@@ -35,7 +35,7 @@ Progress is tied to the Spanish text of a sentence and to the lesson id. New con
 
 ## Exercise types
 
-Each new sentence goes through all of these once in its lesson, then through one per review, rotating: build from word boxes, fill in the blank, hear it and write Spanish, hear it and write English, say it from English, write it from English. That is why every sentence needs one [blank] word.
+Each new sentence goes through all of these once in its lesson, then through one per review, rotating: build from word boxes, fill in the blank, hear it and write Spanish, hear it and write English, say it from English, write it from English. That is why every sentence needs one [blank] word. Free practice goes through learned sentences once, with the types you pick, and leaves the review plan alone.
 
 ## Rules for the content
 

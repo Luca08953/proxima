@@ -57,6 +57,12 @@ test('typed English', () => {
 });
 test('every new sentence gets every exercise type exactly once', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) { const t = st.filter(x => x.id === s.id).map(x => x.t); assert.deepEqual([...t].sort(), ['intro', ...E.TYPES].sort(), s.es); } } });
 test('six reviews in a row use all six types', () => { for (const s of all) assert.equal(new Set([1, 2, 3, 4, 5, 6].map(n => E.reviewSteps([{ s, card: { n } }])[0].t)).size, 6); });
+test('free practice: every sentence once, only chosen types, spread evenly', () => {
+  for (const types of [['speak'], ['speak', 'type'], E.TYPES]) for (const n of [1, 9, 60]) {
+    const st = E.practiceSteps(all.slice(0, n), types); assert.equal(new Set(st.map(x => x.id)).size, n); assert.equal(st.length, n); assert.ok(st.every(x => types.includes(x.t)));
+    const c = types.map(t => st.filter(x => x.t === t).length); assert.ok(Math.max(...c) - Math.min(...c) <= 1);
+  }
+});
 test('lesson steps cover every sentence', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) assert.ok(st.filter(x => x.id === s.id).length >= 5); } });
 test('the same sentence never comes twice in a row, also after mistakes or without speaking', () => {
   const clash = st => st.some((s, i) => i && s.id === st[i - 1].id);
