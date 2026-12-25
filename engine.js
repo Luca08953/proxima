@@ -84,6 +84,25 @@ export function moveDayStart(o, now = Date.now()) {
   o.from4 = 1; return o;
 }
 
+// The learner's own words. A meaning like "you call; ¿cómo te llamas? what's your name" becomes the question "you call",
+// so the card never shows the Spanish it asks for.
+const senses = g => g.split(';').map(x => x.trim());
+export const wordAsk = g => { const plain = senses(g).filter(x => !/[:¿]/.test(x)); return plain.length ? plain.join('; ') : g.replace(/^.*?[:?]\s*/, ''); };
+export function checkWord(input, g) { // any one of the meanings is enough, with or without "to" and "the"
+  const bare = x => normEn(x).replace(/^(to|the|a|an) (?=.)/, ''), all = senses(g).map(x => x.replace(/^¿.*?\?\s*|^[^:(]*:\s*/, ''));
+  return !!norm(input) && all.flatMap(x => [x, ...x.split(',')]).some(x => norm(x) && bare(x) === bare(input));
+}
+// Two directions: 'wes' asks for the Spanish, 'wen' for the English. Each has its own review dates.
+export const wordDue = (v, now = Date.now()) => ['wes', 'wen'].filter(t => !v[t] || isDue(v[t], now));
+export function wordSteps(vocab, names, all = false, r = Math.random, now = Date.now()) {
+  const list = shuffle(names, r), out = [];
+  for (let n = 0; n < 2; n++) {
+    const round = list.map((id, i) => ({ t: ['wes', 'wen'][(i + n) % 2], id })).filter(x => all || wordDue(vocab[x.id], now).includes(x.t));
+    if (round.length > 1 && round[0].id === out.at(-1)?.id) round.push(round.shift()); out.push(...round);
+  }
+  return out;
+}
+
 // Weak spots. A mistake adds 2 to a sentence, a right answer takes 1 away, so it leaves the list once it sticks.
 // Per task it counts [right, wrong] and halves both now and then, so recent answers matter most.
 export function track(o, id, t, ok) {
@@ -119,7 +138,7 @@ export function requeue(steps, i, r = Math.random) {
   const again = { ...steps[i] }, other = x => x?.id !== again.id;
   for (let at = Math.min(i + 4, steps.length); at <= steps.length; at++) if (at > i + 1 && other(steps[at - 1]) && other(steps[at])) { steps.splice(at, 0, again); return; }
   for (let at = steps.length; at > i + 1; at--) if (other(steps[at - 1]) && other(steps[at])) { steps.splice(at, 0, again); return; }
-  const fill = shuffle(steps.filter(s => other(s) && TYPES.includes(s.t)), r)[0]; // nothing left in between: repeat another one first
+  const fill = shuffle(steps.filter(s => other(s) && !['intro', 'tip'].includes(s.t)), r)[0]; // nothing left in between: repeat another one first
   if (fill) steps.push({ ...fill }); steps.push(again);
 }
 // One exercise per sentence: the next type in its own rotation, so six reviews cover all six

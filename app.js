@@ -7,7 +7,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 // ---------- saved progress ----------
 const KEY = 'proxima.v1';
-const fresh = () => ({ v: 1, cards: {}, parts: {}, dlg: {}, days: {}, from4: 1, slip: {}, tasks: {}, set: { goal: 30, date: '2027-03-02', dmode: 'build' }, ses: null });
+const fresh = () => ({ v: 1, cards: {}, parts: {}, dlg: {}, days: {}, from4: 1, slip: {}, tasks: {}, vocab: {}, set: { goal: 30, date: '2027-03-02', dmode: 'build' }, ses: null });
 const load = o => { const f = fresh(); if (o && !o.from4) E.moveDayStart(o); if (o && !o.slip) o.slip = Object.fromEntries(Object.entries(o.cards || {}).filter(x => x[1].miss).map(([id, x]) => [id, Math.min(8, x.miss * 2)])); return { ...f, ...o, set: { ...f.set, ...o?.set } }; };
 let S; try { S = load(JSON.parse(localStorage.getItem(KEY))); } catch { S = fresh(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { alert('Your phone could not save your progress. Free up some storage, then export a backup in Settings.'); } };
@@ -16,10 +16,14 @@ const mins = ms => { const m = Math.floor(ms / 6e4); return m < 60 ? `${m} min` 
 const sum = (ds, k) => ds.reduce((a, d) => a + (d[k] || 0), 0);
 
 // ---------- course ----------
-const { courses, gloss } = await (await fetch('data/courses.json')).json();
+const { courses, gloss, say } = await (await fetch('data/courses.json')).json();
 const lines = courses.flatMap(c => c.lines), lessons = lines.flatMap(l => l.lessons.map(x => Object.assign(x, { color: l.color })));
 const sent = {}, home = {}; for (const l of lessons) for (const s of l.sentences) { sent[s.id] = s; home[s.id] = l; }
 const known = w => !!gloss[w];
+const canAdd = w => gloss[w] && gloss[w].toLowerCase() !== w; // not names
+const wordCard = w => S.vocab[w] && gloss[w] ? { id: say[w], es: w, en: E.wordAsk(gloss[w]), w } : null;
+const example = w => Object.values(sent).find(s => E.words(s.es.toLowerCase()).includes(w));
+const myWords = () => Object.keys(S.vocab).filter(w => gloss[w]).sort((a, b) => S.vocab[b].at - S.vocab[a].at), dueWords = () => myWords().filter(w => E.wordDue(S.vocab[w]).length);
 const doneParts = l => E.parts(l).filter((_, i) => S.parts[`${l.id}#${i}`]).length;
 const lessonDone = l => doneParts(l) === E.parts(l).length && l.dialogues.every((_, i) => S.dlg[`${l.id}#${i}`]);
 const due = () => Object.entries(S.cards).filter(([id, c]) => sent[id] && E.isDue(c)).sort((a, b) => a[1].due - b[1].due).map(([id, card]) => ({ s: sent[id], card }));
@@ -55,10 +59,10 @@ async function play(key, slow, text) {
 const hush = () => { playing++; player.pause(); };
 
 // ---------- shared pieces ----------
-const tapWords = es => esc(es).replace(/[\p{L}\p{N}]+/gu, w => `<span class="w" role="button" tabindex="0" data-act="gloss" data-arg="${w}">${w}</span>`);
+const tapWords = es => esc(es).replace(/[\p{L}\p{N}]+/gu, w => `<span class="w ${S.vocab[w.toLowerCase()] ? 'mine' : ''}" role="button" tabindex="0" data-act="gloss" data-arg="${w}">${w}</span>`);
 const snd = (key, es, cls = '') => `<button class="snd ${cls}" data-act="play" data-arg="${key}" data-es="${esc(es)}" aria-label="Play">${icon.play}</button>`;
 const slow = (key, es) => `<button class="link" data-act="slow" data-arg="${key}" data-es="${esc(es)}">Slower</button>`;
-const dots = id => { const c = S.cards[id]; return `<span class="dots" role="img" aria-label="Strength ${c ? c.st + 1 : 0} of 6">${E.LADDER.map((_, i) => `<i class="${c && i <= c.st ? 'f' : ''}"></i>`).join('')}</span>`; };
+const dots = (id, c = S.cards[id]) => { return `<span class="dots" role="img" aria-label="Strength ${c ? c.st + 1 : 0} of 6">${E.LADDER.map((_, i) => `<i class="${c && i <= c.st ? 'f' : ''}"></i>`).join('')}</span>`; };
 const phrase = s => `<div class="phrase">${snd(s.id, s.es)}<div><div class="es" lang="es">${tapWords(s.es)}</div><div class="soft small">${esc(s.en)}</div></div>${dots(s.id)}</div>`;
 const tabs = on => `<nav class="tabs">${[['home', 'Learn', 'map'], ['phrases', 'Phrases', 'list'], ['stats', 'Stats', 'chart'], ['settings', 'Settings', 'gear']].map(([a, t, i]) => `<button data-act="${a}" class="${a === on ? 'on' : ''}" ${a === on ? 'aria-current="page"' : ''}>${icon[i]}${t}</button>`).join('')}</nav>`;
 let view = 'home', query = '', updated = false;
@@ -83,7 +87,8 @@ function Home() {
   show(`<main class="page home"><div class="row top"><span class="soft">${days > 0 ? `${plural(days, 'day')} to Mexico City` : '¡Ya estás en México!'}</span><button class="link run" data-act="stats">${run ? `${plural(run, 'day')} in a row` : 'Start your streak'}</button></div>
   <section class="hero"><div class="goal"><div class="row"><h2>Today</h2><span>${Math.floor(t.ms / 6e4)} of ${goal} min</span></div><div class="bar"><i style="width:${Math.min(100, t.ms / 6e4 / goal * 100)}%"></i></div></div><h1 ${!S.ses && n?.es ? 'lang="es"' : ''} class="${big.length > 34 ? 'long' : ''}">${esc(big)}</h1><p>${esc(sub)}</p>
     ${S.ses ? '<button class="btn" data-act="resume">Continue</button><button class="link" data-act="drop">Leave this session</button>' : n ? `<button class="btn" data-act="${n.act}" data-arg="${n.arg || ''}">${esc(n.label)}</button>` : ''}
-    ${!S.ses && learned().length ? '<button class="link" data-act="choose-practice">Practice what I learned</button>' : ''}</section>
+    ${!S.ses && learned().length ? '<button class="link" data-act="choose-practice">Practice what I learned</button>' : ''}
+    ${!S.ses && dueWords().length ? `<button class="link" data-act="words">Practice my words (${Math.min(dueWords().length, 15)})</button>` : ''}</section>
   <div class="map"><h2>Your lessons</h2><p class="soft">Each stop is a lesson. Tap one to open it.</p>${lines.map((l, i) => { const n = l.lessons.filter(lessonDone).length, all = l.lessons.length, more = lines[i + 1];
     return `<section class="${l.color}"><h3 class="sign"><b>${i + 1}</b><span lang="es">${esc(l.title)}</span><small>${n} of ${all} done</small></h3>${l.lessons.map(stop).join('')}<div class="r end ${n === all ? 'on' : ''}"><i></i><span><b>End of line ${i + 1}</b><small>${more ? `Change here for line ${i + 2}, <span lang="es">${esc(more.title)}</span>` : 'More lines are on the way'}</small></span></div></section>`; }).join('')}</div></main>${tabs('home')}`, true, back ? 'pop' : '');
   ride(h);
@@ -111,9 +116,19 @@ const phraseList = () => {
   const out = lessons.map(l => [l, l.sentences.filter(s => !q || E.strip((s.es + ' ' + s.en).toLowerCase()).includes(q))]).filter(x => x[1].length);
   return out.length ? out.map(([l, s]) => `<section class="sect" style="gap:0"><h2 lang="es" style="margin-bottom:8px">${esc(l.title)}</h2>${s.map(phrase).join('')}</section>`).join('') : '<p class="soft" style="margin-top:20px">Nothing matches. Try a shorter word, in English or Spanish.</p>';
 };
+let list = 'all';
+const switcher = () => `<div class="seg wide">${[['all', 'All sentences'], ['mine', `My words${myWords().length ? ` (${myWords().length})` : ''}`]].map(([k, x]) => `<button data-act="list" data-arg="${k}" class="${k === list ? 'on' : ''}" aria-pressed="${k === list}">${x}</button>`).join('')}</div>`;
 function Phrases() {
-  view = 'phrases'; show(`<main class="page"><h1>Phrases</h1><p class="soft" style="margin:4px 0 14px">Look something up when you need it. Tap a word for its meaning.</p><input type="search" id="q" placeholder="Search English or Spanish" aria-label="Search phrases" value="${esc(query)}"><div id="list">${phraseList()}</div></main>${tabs('phrases')}`);
+  view = 'phrases'; if (list === 'mine') return Words();
+  show(`<main class="page"><h1>Phrases</h1>${switcher()}<p class="soft" style="margin:14px 0">Tap a word for its meaning, or to add it to your words.</p><input type="search" id="q" placeholder="Search English or Spanish" aria-label="Search phrases" value="${esc(query)}"><div id="list">${phraseList()}</div></main>${tabs('phrases')}`);
   $('#q').oninput = e => { query = e.target.value; $('#list').innerHTML = phraseList(); };
+}
+function Words(top = true) {
+  const all = myWords(), n = dueWords().length, k = Math.min(n || all.length, 15), low = v => v.wes && v.wen ? (v.wes.st < v.wen.st ? v.wes : v.wen) : null;
+  show(`<main class="page"><h1>Phrases</h1>${switcher()}${all.length ? `
+    <section class="sect"><button class="btn ${n ? '' : 'quiet'}" data-act="words">${n ? `Practice ${plural(k, 'word')}` : 'Practice again anyway'}</button><p class="soft small">${n ? `From English to Spanish and back.${n > k ? ` ${n} are ready, in rounds of 15.` : ''}` : 'All done for now. Your words come back on their own.'}</p></section>
+    <section style="margin-top:20px">${all.map(w => `<div class="phrase">${snd(say[w], w)}<div><div class="es" lang="es">${esc(w)}</div><div class="soft small">${esc(gloss[w])}</div></div>${dots('', low(S.vocab[w]))}<button class="del" data-act="delword" data-arg="${w}" aria-label="Remove ${w}">${icon.close}</button></div>`).join('')}</section>`
+    : `<section class="sect"><h2>No words yet</h2><p class="soft">Tap any Spanish word in a lesson or in the sentences, then choose “Add to my words”. Here you practice them from English to Spanish and back.</p></section>`}</main>${tabs('phrases')}`, top);
 }
 let month = '', picked = '', open = ''; // what the calendar shows, and which detail is open
 function Stats(top = true) {
@@ -159,7 +174,7 @@ async function Settings() {
   const n = window.caches ? (await (await caches.open('audio')).keys()).length : 0;
   if ($('#off')) $('#off').textContent = n >= audioTotal ? 'All audio is saved. The app works without internet.' : `${n} of ${audioTotal} recordings are saved for offline use.`;
 }
-const audioTotal = new Set([...Object.keys(sent), ...lessons.flatMap(l => l.dialogues.flatMap(d => d.turns.map(t => t.a)))]).size;
+const audioTotal = new Set([...Object.keys(sent), ...Object.values(say), ...lessons.flatMap(l => l.dialogues.flatMap(d => d.turns.map(t => t.a)))]).size;
 async function exportBackup() {
   const f = new File([JSON.stringify(S)], `proxima-backup-${E.dayKey()}.json`, { type: 'application/json' });
   if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch {} return; }
@@ -190,19 +205,19 @@ const frame = (body, foot, p) => { const to = Math.max(3, p * 100), from = Math.
 const tilesUI = () => `<div class="ans" lang="es" aria-label="Your answer">${X.pick.map((i, n) => `<button class="tl" data-tile="${i}" data-act="unpick" data-arg="${n}">${X.tl[i]}</button>`).join('')}</div><div class="bank" lang="es">${X.tl.map((w, i) => `<button class="tl ${X.pick.includes(i) ? 'used' : ''}" data-tile="${i}" data-act="pick" data-arg="${i}">${w}</button>`).join('')}</div>`;
 const typeUI = (en = false) => `<input class="type" id="in" lang="${en ? 'en' : 'es'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type it in ${en ? 'English' : 'Spanish'}" aria-label="Your answer">${en ? '' : `<div class="acc" lang="es">${[...'áéíóúñ'].map(c => `<button data-act="acc" data-arg="${c}">${c}</button>`).join('')}</div>`}`;
 
-const sayUI = () => `<p class="soft hint">Say it out loud, then check yourself. Or tap the field and dictate it with your keyboard.</p><input class="type" id="in" lang="es" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Dictate it in Spanish" aria-label="Dictate your answer, optional">`;
+const sayUI = (en = false) => `<p class="soft hint">Say it out loud, then check yourself. Or tap the field and dictate it with your keyboard.</p><input class="type" id="in" lang="${en ? 'en' : 'es'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${en ? 'Dictate or type it in English' : 'Dictate it in Spanish'}" aria-label="Dictate your answer, optional">`;
 const sayBtn = '<button class="btn" id="say" data-act="check">Show the answer</button>';
 
 function Step() {
   view = 'ex'; const q = S.ses; if (q.i >= q.steps.length) return Finish();
-  let { t, id } = q.steps[q.i]; const s = sent[id]; if (!s) { q.i++; return Step(); }
+  let { t, id } = q.steps[q.i]; if (t === 'wes' || t === 'wen') return WordStep(t, id); const s = sent[id]; if (!s) { q.i++; return Step(); }
   if (q.noSpeak && t === 'speak') { if (q.kind === 'lesson') { q.i++; return Step(); } t = 'type'; } // lessons already have a writing step
   if (q.noAudio && t === 'listen') t = 'tiles';
   const pool = home[id].sentences, typed = t === 'type' || t === 'listen';
   X = { t, s, typed, tl: E.tiles(s, pool), pick: [], done: false, tries: 0 };
   let body, foot = '<button class="btn" data-act="check" disabled>Check</button>';
   if (t === 'tip') { body = `<h1 lang="es">${esc(home[id].title)}</h1>${tip(home[id].tip)}`; foot = '<button class="btn" data-act="go">Got it</button>'; }
-  if (t === 'intro') { body = `<h1 class="task">New sentence</h1><div class="mid">${snd(s.id, s.es, 'big')}${slow(s.id, s.es)}</div><div class="es" lang="es">${tapWords(s.es)}</div><p class="ask">${esc(s.en)}</p><p class="soft small">Say it out loud once. Tap a word for its meaning.</p>`; foot = '<button class="btn" data-act="go">Continue</button>'; }
+  if (t === 'intro') { body = `<h1 class="task">New sentence</h1><div class="mid">${snd(s.id, s.es, 'big')}${slow(s.id, s.es)}</div><div class="es" lang="es">${tapWords(s.es)}</div><p class="ask">${esc(s.en)}</p><p class="soft small">Say it out loud once. Tap a word for its meaning, or to add it to your words.</p>`; foot = '<button class="btn" data-act="go">Continue</button>'; }
   if (t === 'tiles') body = `${task(t)}<p class="ask">${esc(s.en)}</p>${tilesUI()}`;
   if (t === 'type') body = `${task(t)}<p class="ask">${esc(s.en)}</p>${typeUI()}`;
   if (t === 'listen') { body = `${task(t)}<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>${typeUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
@@ -213,7 +228,19 @@ function Step() {
   if (t === 'intro' || t === 'listen' || (t === 'mean' && !q.noAudio)) play(s.id, false, s.es); else hush();
   bindType();
 }
-function bindType() { const f = $('#in'); if (!f) return; const say = X.t === 'speak'; if (!say || S.set.dictate) f.focus({ preventScroll: true }); f.oninput = () => { if (say) $('#say').textContent = f.value.trim() ? 'Check' : 'Show the answer'; else $('[data-act=check]').disabled = !f.value.trim(); }; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); X.done ? act.go() : f.value.trim() && act.check(); } }; }
+// A card from the learner's own words
+function WordStep(t, w) {
+  const q = S.ses, s = wordCard(w); if (!s) { q.i++; return Step(); }
+  X = { t, s, word: w, pick: [], done: false }; const x = example(w);
+  const gap = x ? `<p class="soft" lang="es">${esc(x.es).replace(new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'giu'), '<span class="gap">&nbsp;</span>')}</p>` : '';
+  const body = t === 'wes' ? `${task('speak')}<p class="ask">${esc(s.en)}</p>${gap}${sayUI()}` : `${task('mean', 'What does it mean?')}<div class="row"><div class="es" lang="es">${esc(w)}</div>${snd(s.id, w)}</div>${sayUI(true)}`;
+  show(frame(body, sayBtn, q.i / q.steps.length)); $('.ex').classList.add(t === 'wes' ? 't-speak' : 't-mean', 'step');
+  if (t === 'wen') play(s.id, false, w); else hush(); bindType();
+}
+const selfCheck = () => ['speak', 'wes', 'wen'].includes(X.t);
+// What the answer panel says below the Spanish: for words the full meaning and a sentence from the lessons
+const answer = s => { if (!s.w) return esc(s.en); const x = example(s.w); return esc(gloss[s.w]) + (x ? `<span class="exm"><span lang="es">${esc(x.es)}</span> ${esc(x.en)}</span>` : ''); };
+function bindType() { const f = $('#in'); if (!f) return; const free = selfCheck(); if (!free || S.set.dictate) f.focus({ preventScroll: true }); f.oninput = () => { if (free) $('#say').textContent = f.value.trim() ? 'Check' : 'Show the answer'; else $('[data-act=check]').disabled = !f.value.trim(); }; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); X.done ? act.go() : f.value.trim() && act.check(); } }; }
 // Words travel between the word boxes and the answer. They start from where they are on screen, so quick taps never make them jump
 const tileSpots = () => new Map([...document.querySelectorAll('.tl[data-tile]:not(.used)')].map(e => [e.dataset.tile, e]));
 function redraw() {
@@ -234,7 +261,7 @@ function grade(ok, o = {}) {
   apply(ok);
   document.activeElement?.blur?.();
   $('.exb').querySelectorAll('button,input').forEach(b => { if (!b.matches('.snd,.link')) b.disabled = true; });
-  $('#foot').outerHTML = `<div class="fb ${ok ? 'y' : 'n'}" id="foot" role="status"><h2>${ok ? icon.check + ['¡Muy bien!', '¡Eso!', '¡Perfecto!', '¡Órale!'][q.i % 4] : 'Not quite'}</h2>${note ? `<p>${note}</p>` : ''}<div class="row"><div><div class="es" lang="es">${tapWords(o.best && ok ? o.best : s.es)}</div><p class="small">${esc(s.en)}</p></div>${snd(s.id, s.es)}</div><button class="btn" data-act="go">Continue</button>${!ok && X.typed ? '<button class="link" data-act="override">My answer was also right</button>' : ''}</div>`;
+  $('#foot').outerHTML = `<div class="fb ${ok ? 'y' : 'n'}" id="foot" role="status"><h2>${ok ? icon.check + ['¡Muy bien!', '¡Eso!', '¡Perfecto!', '¡Órale!'][q.i % 4] : 'Not quite'}</h2>${note ? `<p>${note}</p>` : ''}<div class="row"><div><div class="es" lang="es">${tapWords(o.best && ok ? o.best : s.es)}</div><p class="small">${answer(s)}</p></div>${snd(s.id, s.es)}</div><button class="btn" data-act="go">Continue</button>${!ok && X.typed ? '<button class="link" data-act="override">My answer was also right</button>' : ''}</div>`;
   $('#foot .btn').focus({ preventScroll: true });
   play(s.id, false, s.es);
 }
@@ -242,7 +269,7 @@ function grade(ok, o = {}) {
 function reveal() {
   if (X.done) return; X.done = true; const { s } = X, v = $('#in')?.value.trim(); document.activeElement?.blur?.();
   if ($('#in')) $('#in').disabled = true;
-  $('#foot').outerHTML = `<div class="fb c" id="foot" role="status"><h2>${X.t === 'speak' ? v ? 'Did you say it right?' : 'Did you say this?' : v ? 'Does yours mean the same?' : 'Here is the answer'}</h2><div class="row"><div><div class="es" lang="es">${tapWords(s.es)}</div><p>${esc(s.en)}</p></div>${snd(s.id, s.es)}</div>${v || X.t === 'speak' ? `<button class="btn" data-act="rate" data-arg="1">${X.t === 'mean' ? 'Yes, same meaning' : 'Yes, I got it'}</button><button class="btn quiet" data-act="rate" data-arg="0">Not yet</button>` : '<button class="btn" data-act="rate" data-arg="0">Continue</button>'}</div>`;
+  $('#foot').outerHTML = `<div class="fb c" id="foot" role="status"><h2>${X.word ? 'Did you know it?' : X.t === 'speak' ? v ? 'Did you say it right?' : 'Did you say this?' : v ? 'Does yours mean the same?' : 'Here is the answer'}</h2><div class="row"><div><div class="es" lang="es">${tapWords(s.es)}</div><p>${answer(s)}</p></div>${snd(s.id, s.es)}</div>${v || selfCheck() ? `<button class="btn" data-act="rate" data-arg="1">${X.t === 'mean' ? 'Yes, same meaning' : 'Yes, I got it'}</button><button class="btn quiet" data-act="rate" data-arg="0">Not yet</button>` : '<button class="btn" data-act="rate" data-arg="0">Continue</button>'}</div>`;
   $('#foot .btn').focus({ preventScroll: true }); play(s.id, false, s.es);
   if (X.dlg) { const b = $('.exb'); b.scrollTop = b.scrollHeight; }
 }
@@ -251,7 +278,10 @@ function rate(ok) {
   score(ok); if (ok) D.n++; Turn();
 }
 function apply(ok) {
-  const { s } = X, q = S.ses, d = today(); tick(); E.track(S, s.id, X.t, ok);
+  const { s } = X, q = S.ses, d = today(); tick();
+  if (X.word) { // only a card that is due moves on, so extra practice does not change its dates
+    const v = S.vocab[X.word], k = X.t + X.word; if (v && !q.graded[k]) { q.graded[k] = 1; if (!v[X.t] || E.isDue(v[X.t])) v[X.t] = E.schedule(v[X.t] || null, ok); }
+  } else E.track(S, s.id, X.t, ok);
   if (q.kind === 'review' && !q.graded[s.id]) { S.cards[s.id] = E.schedule(S.cards[s.id], ok); q.graded[s.id] = 1; d.rev++; }
   if (ok) { q.right++; d.xp += 10; d.ok = (d.ok || 0) + 1; } else { q.wrong++; d.no = (d.no || 0) + 1; E.requeue(q.steps, q.i); }
   q.i++; save();
@@ -259,7 +289,7 @@ function apply(ok) {
 function Finish() {
   const q = S.ses, d = today();
   if (q.kind === 'lesson') { for (const id of new Set(q.steps.map(x => x.id))) if (!S.cards[id]) { S.cards[id] = E.schedule(null, true); q.neu++; d.neu++; } S.parts[q.key] = Date.now(); }
-  S.ses = null; save(); last = 0; hush(); endPage(q.neu ? `${q.neu} new sentences` : q.kind === 'review' ? 'Review done' : 'Practice done', q.right, q.wrong, q.neu ? 'They come back tomorrow, just before you forget them.' : q.kind === 'review' ? 'What you knew now waits longer. What you missed returns tomorrow.' : '');
+  S.ses = null; save(); last = 0; hush(); endPage(q.neu ? `${q.neu} new sentences` : q.kind === 'review' ? 'Review done' : q.kind === 'words' ? 'Words done' : 'Practice done', q.right, q.wrong, q.neu ? 'They come back tomorrow, just before you forget them.' : q.kind === 'review' ? 'What you knew now waits longer. What you missed returns tomorrow.' : q.kind === 'words' ? 'Each word comes back when it is time to repeat it.' : '');
 }
 function endPage(title, right, wrong, text) {
   view = 'end'; const n = next(), min = Math.floor(today().ms / 6e4);
@@ -305,7 +335,7 @@ const act = {
   acc: c => { const f = $('#in'), a = f.selectionStart; f.setRangeText(c, a, f.selectionEnd, 'end'); f.focus(); f.oninput(); },
   choose: (i, el) => { if (X.done) return; const w = X.ch[i], ok = w.toLowerCase() === X.s.blank.toLowerCase(); $('.gap').textContent = w; el.classList.add(ok ? 'right' : 'wrong'); if (!ok) $('.opts').children[X.ch.findIndex(c => c.toLowerCase() === X.s.blank.toLowerCase())].classList.add('right'); grade(ok); },
   check: () => {
-    if (X.t === 'speak') { const v = $('#in').value.trim(); S.set.dictate = !!v; save(); return v && E.checkSaid(v, X.s) ? grade(true) : reveal(); } // remembers whether to open the keyboard next time
+    if (selfCheck()) { const v = $('#in').value.trim(); S.set.dictate = !!v; save(); return v && (X.t === 'wen' ? E.checkWord(v, gloss[X.word]) : E.checkSaid(v, X.s)) ? grade(true) : reveal(); } // remembers whether to open the keyboard next time
     if (X.t === 'mean') return E.checkEn($('#in').value, X.s.en) ? grade(true) : reveal(); const v = $('#in')?.value ?? X.pick.map(i => X.tl[i]).join(' '), r = E.check(v, X.s, known); if (!X.typed && r.note) r.ok = r.note === 'accent'; grade(r.ok, r);
   },
   go: () => { if (X.t === 'intro' || X.t === 'tip') { S.ses.i++; tick(); save(); } Step(); },
@@ -313,14 +343,17 @@ const act = {
   noaudio: () => { S.ses.noAudio = 1; save(); Step(); }, nospeak: () => { S.ses.noSpeak = 1; save(); Step(); },
   reveal, rate: v => rate(v === '1'), turn: () => { D.n++; Turn(); }, again: () => Turn(), dmode: m => { S.set.dmode = m; save(); if (!X.done) Turn(); },
   export: exportBackup, import: () => $('#file').click(),
+  list: k => { list = k; Phrases(); }, words: () => { const n = dueWords(); start('words', E.wordSteps(S.vocab, (n.length ? n : myWords()).slice(0, 15), !n.length)); },
+  addword: (w, el) => { S.vocab[w] = { at: Date.now() }; save(); el.outerHTML = '<em>Added</em>'; document.querySelectorAll('.w').forEach(x => { if (x.dataset.arg.toLowerCase() === w) x.classList.add('mine'); }); if (view === 'phrases') $('.seg').outerHTML = switcher(); },
+  delword: w => { const v = S.vocab[w]; if ((v.wes || v.wen) && !confirm(`Remove “${w}” and its progress?`)) return; delete S.vocab[w]; save(); Words(false); },
   gloss: (w, el) => {
     const old = $('div.pop'); old?.remove(); if (old?.of === el) return;
-    const p = document.createElement('div'); p.className = 'pop'; p.of = el; p.textContent = gloss[w.toLowerCase()] || '…'; document.body.append(p);
+    const p = document.createElement('div'); p.className = 'pop'; p.of = el; const k = w.toLowerCase(); p.innerHTML = `<span>${esc(gloss[k] || '…')}</span>${S.vocab[k] ? '<em>In my words</em>' : canAdd(k) ? `<button data-act="addword" data-arg="${k}">Add to my words</button>` : ''}`; document.body.append(p);
     const r = el.getBoundingClientRect(), W = p.offsetWidth; p.style.left = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)) + 'px';
     p.style.top = scrollY + (r.top > 60 ? r.top - p.offsetHeight - 6 : r.bottom + 6) + 'px'; p.style.transformOrigin = `${r.left + r.width / 2 - p.offsetLeft}px ${r.top > 60 ? '100%' : '0'}`; // grows out of the word
   },
 };
-document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el?.dataset.act !== 'gloss') $('div.pop')?.remove(); if (el && !el.disabled) act[el.dataset.act](el.dataset.arg, el); });
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!['gloss', 'addword'].includes(el?.dataset.act) && !e.target.closest('div.pop')) $('div.pop')?.remove(); if (el && !el.disabled) act[el.dataset.act](el.dataset.arg, el); });
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets iPhones show the pressed state right on touch
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.w')) e.target.click(); });
 // Keep the Check button above the phone keyboard
