@@ -88,7 +88,7 @@ if (!process.argv.includes('--no-audio')) {
 }
 
 // Offline list: the version changes whenever any file changes, so the phone picks up updates
-const shell = ['index.html', 'style.css', 'app.js', 'engine.js', 'icons.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'data/courses.json'];
+const shell = ['index.html', 'style.css', 'app.js', 'engine.js', 'icons.js', 'manifest.webmanifest', 'fonts/familjen.woff2', 'icon-180.png', 'icon-512.png', 'data/courses.json'];
 const h = crypto.createHash('sha1'); for (const f of shell) if (fs.existsSync(p('app', f))) h.update(fs.readFileSync(p('app', f)));
 const tpl = fs.readFileSync(p('sw.template.js'), 'utf8');
 fs.writeFileSync(p('app/sw.js'), tpl.replace('__VERSION__', h.digest('hex').slice(0, 8)).replace('__SHELL__', JSON.stringify(shell)).replace('__AUDIO__', JSON.stringify([...audio.keys()].map(k => `audio/${k}.m4a`))));

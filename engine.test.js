@@ -63,6 +63,11 @@ test('free practice: every sentence once, only chosen types, spread evenly', () 
     const c = types.map(t => st.filter(x => x.t === t).length); assert.ok(Math.max(...c) - Math.min(...c) <= 1);
   }
 });
+test('weak spots come after mistakes and leave after right answers', () => {
+  const o = { slip: {}, tasks: {} }; E.track(o, 'a', 'speak', false); E.track(o, 'b', 'type', false); E.track(o, 'b', 'type', false); assert.deepEqual(E.weakest(o), ['b', 'a']);
+  E.track(o, 'a', 'speak', true); assert.equal(E.weakest(o).length, 2); E.track(o, 'a', 'speak', true); assert.deepEqual(E.weakest(o), ['b']); assert.deepEqual(o.tasks.speak, [2, 1]);
+  E.track(o, '', 'tiles', true); assert.deepEqual(o.tasks.tiles, [1, 0]); for (let i = 0; i < 200; i++) E.track(o, 'c', 'mean', i % 4 > 0); const [r, w] = o.tasks.mean; assert.ok(r + w <= 60 && r / (r + w) > .65 && r / (r + w) < .85);
+});
 test('lesson steps cover every sentence', () => { for (const l of lessons) for (const p of E.parts(l)) { const st = E.lessonSteps(p); for (const s of p) assert.ok(st.filter(x => x.id === s.id).length >= 5); } });
 test('the same sentence never comes twice in a row, also after mistakes or without speaking', () => {
   const clash = st => st.some((s, i) => i && s.id === st[i - 1].id);

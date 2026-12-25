@@ -84,6 +84,14 @@ export function moveDayStart(o, now = Date.now()) {
   o.from4 = 1; return o;
 }
 
+// Weak spots. A mistake adds 2 to a sentence, a right answer takes 1 away, so it leaves the list once it sticks.
+// Per task it counts [right, wrong] and halves both now and then, so recent answers matter most.
+export function track(o, id, t, ok) {
+  if (id) { const n = Math.max(0, (o.slip[id] || 0) + (ok ? -1 : 2)); if (n) o.slip[id] = Math.min(n, 8); else delete o.slip[id]; }
+  const c = o.tasks[t] ??= [0, 0]; c[ok ? 0 : 1]++; if (c[0] + c[1] > 60) o.tasks[t] = c.map(x => x / 2);
+}
+export const weakest = o => Object.entries(o.slip).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+
 // Splits a lesson into even parts of about 8 sentences
 export const parts = l => { const n = l.sentences.length, size = Math.ceil(n / Math.max(1, Math.round(n / 8))); return Array.from({ length: Math.ceil(n / size) }, (_, i) => l.sentences.slice(i * size, (i + 1) * size)); };
 
