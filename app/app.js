@@ -81,11 +81,11 @@ function Home() {
       ${all.map(s => at ? `<button class="r sub ${s.done || s === all.find(x => !x.done) ? 'on' : ''} ${s.done ? 'was' : ''}" data-act="${s.act}" data-arg="${s.key}" ${h.s.key === s.key && h.s.act === s.act ? 'data-here' : ''}><i></i><span>${s.name}<small>${s.done ? 'Done' : s.p ? plural(s.p.length, 'sentence') : esc(s.d.title)}</small></span></button>` : `<div class="r dot ${s.done ? 'on was' : ''}"><i></i></div>`).join('')}</div>`;
   };
   show(`<main class="page home"><div class="row top"><span class="soft">${days > 0 ? `${plural(days, 'day')} to Mexico City` : '¡Ya estás en México!'}</span><button class="link run" data-act="stats">${run ? `${plural(run, 'day')} in a row` : 'Start your streak'}</button></div>
-  <section class="hero"><h1 ${!S.ses && n?.es ? 'lang="es"' : ''} class="${big.length > 34 ? 'long' : ''}">${esc(big)}</h1><p>${esc(sub)}</p>
+  <section class="hero"><div class="goal"><div class="row"><h2>Today</h2><span>${Math.floor(t.ms / 6e4)} of ${goal} min</span></div><div class="bar"><i style="width:${Math.min(100, t.ms / 6e4 / goal * 100)}%"></i></div></div><h1 ${!S.ses && n?.es ? 'lang="es"' : ''} class="${big.length > 34 ? 'long' : ''}">${esc(big)}</h1><p>${esc(sub)}</p>
     ${S.ses ? '<button class="btn" data-act="resume">Continue</button><button class="link" data-act="drop">Leave this session</button>' : n ? `<button class="btn" data-act="${n.act}" data-arg="${n.arg || ''}">${esc(n.label)}</button>` : ''}
     ${!S.ses && learned().length ? '<button class="link" data-act="choose-practice">Practice what I learned</button>' : ''}</section>
-  <section class="goal"><div class="row"><span>Today</span><span>${Math.floor(t.ms / 6e4)} of ${goal} min</span></div><div class="bar"><i style="width:${Math.min(100, t.ms / 6e4 / goal * 100)}%"></i></div></section>
-  <div class="map">${lines.map((l, i) => `<section class="${l.color}"><h2><span>Line ${i + 1}</span> <span lang="es">${esc(l.title)}</span></h2>${l.lessons.map(stop).join('')}</section>`).join('')}</div></main>${tabs('home')}`, true, back ? 'pop' : '');
+  <div class="map"><h2>Your lessons</h2><p class="soft">Each stop is a lesson. Tap one to open it.</p>${lines.map((l, i) => { const n = l.lessons.filter(lessonDone).length, all = l.lessons.length, more = lines[i + 1];
+    return `<section class="${l.color}"><h3 class="sign"><b>${i + 1}</b><span lang="es">${esc(l.title)}</span><small>${n} of ${all} done</small></h3>${l.lessons.map(stop).join('')}<div class="r end ${n === all ? 'on' : ''}"><i></i><span><b>End of line ${i + 1}</b><small>${more ? `Change here for line ${i + 2}, <span lang="es">${esc(more.title)}</span>` : 'More lines are on the way'}</small></span></div></section>`; }).join('')}</div></main>${tabs('home')}`, true, back ? 'pop' : '');
   ride(h);
 }
 // The app takes the colour of the line you are on
@@ -94,7 +94,7 @@ const paint = () => { document.documentElement.dataset.line = here()?.l.color ||
 function ride(h) {
   const to = $('[data-here]'); if (!to) return; const key = `${h.s.act}:${h.s.key}`, from = S.bus; S.bus = key; if (from !== key) save();
   to.querySelector('i').outerHTML = `<i class="bus">${icon.bus}</i>`;
-  const all = lessons.flatMap(l => subs(l).map(s => `${s.act}:${s.key}`)), rows = [...document.querySelectorAll('.map .r:not(.main)')], old = rows[all.indexOf(from)]; if (!from || from === key || !old || calm.matches) return;
+  const all = lessons.flatMap(l => subs(l).map(s => `${s.act}:${s.key}`)), rows = [...document.querySelectorAll('.map .r:not(.main,.end)')], old = rows[all.indexOf(from)]; if (!from || from === key || !old || calm.matches) return;
   const bus = $('.bus'), y = old.getBoundingClientRect(), z = to.getBoundingClientRect(), gap = y.top + y.height / 2 - z.top - z.height / 2; bus.style.transform = `translateY(${gap}px)`;
   new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); bus.style.transform = ''; bus.animate([{ transform: `translateY(${gap}px)` }, { transform: 'none' }], { duration: 1100, delay: 250, fill: 'backwards', easing: 'cubic-bezier(.45,0,.2,1)' }); }, { threshold: 1, rootMargin: '0px 0px -90px' }).observe(to);
 }

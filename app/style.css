@@ -27,18 +27,22 @@ h2{font-size:1.25rem;line-height:1.25;font-weight:600;letter-spacing:-.01em}
 /* home */
 .row{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .top{min-height:44px;font-size:.95rem}.run{padding:0;color:var(--ink)}
-.hero{padding:44px 0 34px;display:grid;gap:12px}.hero h1{font-size:2.75rem;line-height:1.02;font-weight:500;letter-spacing:-.035em}.hero h1.long{font-size:2.2rem;line-height:1.06}.hero p{font-size:1.08rem;color:var(--soft);margin-bottom:12px}.hero .link{justify-self:center}
+.hero{margin-top:10px;padding:18px 20px 14px;display:grid;gap:12px;background:var(--card);border:1.500px solid var(--rule);border-radius:24px}.hero .goal{margin-bottom:20px}.goal h2{font-size:1.08rem;letter-spacing:0}.hero h1{font-size:2.5rem;line-height:1.04;font-weight:500;letter-spacing:-.035em}.hero h1.long{font-size:2.05rem;line-height:1.06}.hero p{font-size:1.08rem;color:var(--soft);margin-bottom:12px}.hero .link{justify-self:center}
 .bar{height:6px;border-radius:9px;background:var(--rule);overflow:hidden}.bar i{display:block;height:100%;background:var(--act);border-radius:9px}
 .goal{display:grid;gap:9px;font-size:.95rem}
 /* the line: every row draws its own piece, coloured as far as you have come */
-.map section{padding-top:38px}.map h2{margin-bottom:10px;font-size:1.45rem;letter-spacing:-.02em}.map h2 span:first-child{color:var(--line)}
+.map{padding-top:44px}.map>h2{font-size:1.6rem;letter-spacing:-.02em}.map section{padding-top:22px}.map section+section{padding-top:52px}
+.sign{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px 8px 0;border-radius:14px;background:var(--line);color:var(--act-ink);font-size:1.2rem;line-height:1.2}.sign b{width:36px;text-align:center;font-size:1.5rem;font-weight:700;margin-right:4px}.sign span{flex:1}.sign small{font-size:.88rem;font-weight:500}
 .r{position:relative;display:flex;align-items:center;width:100%;padding-left:52px;text-align:left}
 .r::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:8px;background:color-mix(in srgb,var(--line) 26%,var(--bg))}.r.on::before{background:var(--line)}
 .r>i{position:absolute;left:18px;top:50%;translate:-50% -50%;border-radius:50%;background:var(--bg)}
 .r span{display:grid;line-height:1.25}.r small{font-size:.88rem;color:var(--soft);font-weight:400}
 .main{min-height:62px}.main b{font-size:1.2rem;font-weight:600}.main>i{width:24px;height:24px;border:5px solid color-mix(in srgb,var(--line) 45%,var(--bg))}.main.on>i{border-color:var(--line)}.over .main>i{background:var(--line)}.over b{color:var(--soft)}
 .dot{height:17px}.dot>i{width:8px;height:8px;scale:.75}.sub{min-height:52px}.sub span{flex:1;grid-template-columns:1fr auto;align-items:center;gap:12px}.sub>i{width:14px;height:14px;border:3px solid color-mix(in srgb,var(--line) 45%,var(--bg))}.sub.on>i{border-color:var(--line)}.sub.was span{color:var(--soft)}
-section>.stop:nth-of-type(1) .main::before{top:50%}section>.stop:last-child .r:last-child::before{bottom:50%}
+/* the last stop: the line runs into a bar across it, like on a metro map */
+.end{min-height:58px;margin-top:-1px}.end::before{bottom:50%}.end>i{width:30px;height:8px;border-radius:2px;background:color-mix(in srgb,var(--line) 45%,var(--bg))}.end.on>i{background:var(--line)}.end b{font-weight:600}.end small span{display:inline}
+.sub:last-child{min-height:68px;padding-bottom:16px}.sub:last-child>i{top:calc(50% - 8px)}
+.sign+.stop .main{min-height:76px;padding-top:14px}.sign+.stop .main>i{top:calc(50% + 7px)}
 .r>.bus{width:34px;height:34px;border:0!important;border-radius:9px;color:var(--ink);background:none;z-index:2}.bus svg{width:100%;height:100%}
 /* lesson page */
 .back{display:inline-flex;align-items:center;margin-left:-8px;min-width:44px;min-height:44px;justify-content:center}
