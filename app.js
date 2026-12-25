@@ -115,30 +115,30 @@ function Phrases() {
   view = 'phrases'; show(`<main class="page"><h1>Phrases</h1><p class="soft" style="margin:4px 0 14px">Look something up when you need it. Tap a word for its meaning.</p><input type="search" id="q" placeholder="Search English or Spanish" aria-label="Search phrases" value="${esc(query)}"><div id="list">${phraseList()}</div></main>${tabs('phrases')}`);
   $('#q').oninput = e => { query = e.target.value; $('#list').innerHTML = phraseList(); };
 }
-let month = '', picked = ''; // what the calendar shows
+let month = '', picked = '', open = ''; // what the calendar shows, and which detail is open
 function Stats(top = true) {
-  view = 'stats'; paint(); const now = E.dayKey(), days = Object.keys(S.days).filter(k => S.days[k].xp).sort(), all = Object.values(S.days), has = k => !!S.days[k]?.xp;
+  view = 'stats'; paint(); const now = E.dayKey(), days = Object.keys(S.days).filter(k => S.days[k].xp).sort(), has = k => !!S.days[k]?.xp;
   month ||= now.slice(0, 7); picked ||= now;
-  const run = E.streak(S.days), first = (days[0] || now).slice(0, 7), current = month === now.slice(0, 7), date = (k, o) => new Date(k + 'T12:00').toLocaleDateString('en-GB', o), goal = d => d.goal || S.set.goal;
-  const list = E.monthDays(month), dates = list.filter(Boolean), inMonth = dates.filter(has), passed = current ? +now.slice(8) : dates.length, name = date(month + '-01', { month: 'long' }), d = S.days[picked], did = d && (d.xp || d.ms >= 6e4);
-  const said = inMonth.length ? `You practiced on ${inMonth.length} of ${passed} days in ${name}${current && run > 1 ? `, ${run >= inMonth.length && run > passed ? `and ${run} days in a row` : `the last ${run} without a break`}` : ''}.` : current ? `Your first day in ${name} is still to come.` : `No practice in ${name}.`;
-  const cell = (k, i) => { if (!k) return '<span></span>'; const on = has(k), full = on && S.days[k].ms >= goal(S.days[k]) * 6e4, a = on && i % 7 > 0 && has(list[i - 1]), z = on && i % 7 < 6 && has(list[i + 1]);
-    return `<button data-act="day" data-arg="${k}" class="${full ? 'full' : on ? 'on' : ''} ${a ? 'a' : ''} ${z ? 'z' : ''} ${k === now ? 'now' : ''}" ${k > now ? 'disabled' : ''} aria-pressed="${k === picked}" aria-label="${date(k, { day: 'numeric', month: 'long' })}, ${full ? 'daily goal reached' : on ? 'practiced' : 'no practice'}"><i>${+k.slice(8)}</i></button>`; };
-  const most = Math.max(S.set.goal * 1.25, ...dates.map(k => (S.days[k]?.ms || 0) / 6e4)), bar = k => `<i class="${k === picked ? 'sel' : ''}" style="height:${Math.max(S.days[k]?.ms ? 3 : 0, (S.days[k]?.ms || 0) / 6e4 / most * 100)}%"></i>`;
-  const c = Object.entries(S.cards).filter(([id]) => sent[id]).map(x => x[1]), total = Object.keys(sent).length, strong = c.filter(x => x.st >= 3).length, learning = c.length - strong, rest = total - c.length;
-  const right = sum(all, 'ok'), wrong = sum(all, 'no'), weak = weakList(), hard = Object.entries(S.tasks).filter(([t, [a, b]]) => TASK[t] && a + b >= 5).map(([t, [a, b]]) => [t, Math.round(a / (a + b) * 100)]).sort((a, b) => a[1] - b[1]);
-  const line = (a, b) => `<div class="row"><dt>${a}</dt><dd>${b}</dd></div>`;
-  show(`<main class="page stat"><h1>${said}</h1>
-  <dl class="three"><div><dd>${mins(today().ms)}</dd><dt>today</dt></div><div><dd>${mins(sum(all, 'ms'))}</dd><dt>in total</dt></div><div><dd>${plural(run, 'day')}</dd><dt>in a row</dt></div></dl>
-  <section><div class="row month"><h2>${date(month + '-01', { month: 'long', year: 'numeric' })}</h2><span><button data-act="month" data-arg="-1" aria-label="Previous month" ${month <= first ? 'disabled' : ''}>${icon.left}</button><button data-act="month" data-arg="1" aria-label="Next month" ${current ? 'disabled' : ''}>${icon.right}</button></span></div>
-    <div class="grid">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(x => `<span>${x}</span>`).join('')}${list.map(cell).join('')}</div>
-    <p class="key small"><span><i></i>Practiced</span><span><i class="full"></i>Daily goal reached</span></p>
-    <div class="picked"><b>${picked === now ? 'Today' : date(picked, { weekday: 'long', day: 'numeric', month: 'long' })}</b><p class="soft">${did ? `${mins(d.ms)}, ${plural(d.neu || 0, 'new sentence')}, ${d.rev || 0} reviewed, ${d.xp} points` : picked === now ? 'No practice yet.' : 'No practice.'}</p></div></section>
-  <section><h2>Minutes per day</h2><div class="bars" aria-hidden="true"><u style="bottom:${S.set.goal / most * 100}%"><span>Goal ${S.set.goal} min</span></u>${dates.map(bar).join('')}</div><div class="row small soft" aria-hidden="true"><span>1</span><span>${dates.length}</span></div><p class="soft small">${mins(sum(inMonth.map(k => S.days[k]), 'ms'))} in ${name}. A day ends at 4 in the morning.</p></section>
-  <section><h2>What you can say</h2><p class="lead">${c.length ? `You know ${plural(strong, 'sentence')} well and are still learning ${learning}. ${rest} are waiting.` : `${total} sentences are waiting for you.`}</p><div class="split" aria-hidden="true"><i style="flex:${strong}"></i><i style="flex:${learning}"></i><i style="flex:${rest}"></i></div><p class="soft small">You know a sentence well after three correct reviews.</p></section>
-  <section><h2>Weak spots</h2>${weak.length ? `<p class="soft">Sentences you got wrong lately.</p><div>${weak.slice(0, 5).map(phrase).join('')}</div><button class="btn quiet" data-act="weak">Practice ${weak.length > 1 ? `these ${Math.min(weak.length, 15)}` : 'this one'}</button>` : '<p class="soft">Nothing here. Sentences you get wrong show up here until you have them right.</p>'}
-    ${hard.length ? `<h3>By task, hardest first</h3><div class="hard">${hard.map(([t, p]) => `<div class="t-${t}"><span>${TASK[t]}</span><b>${p}% right</b><div class="bar"><i style="width:${p}%"></i></div></div>`).join('')}</div>` : ''}</section>
-  <section><h2>All time</h2><dl>${line('Days practiced', days.length)}${line('Longest streak', plural(E.longest(S.days), 'day'))}${line('Right answers', right + wrong ? `${Math.round(right / (right + wrong) * 100)}%` : 'No data yet')}${line('Points, 10 per right answer', sum(all, 'xp'))}</dl></section></main>${tabs('stats')}`, top);
+  const run = E.streak(S.days), first = (days[0] || now).slice(0, 7), date = (k, o) => new Date(k + 'T12:00').toLocaleDateString('en-GB', o), min = k => Math.floor((S.days[k]?.ms || 0) / 6e4), goal = S.set.goal;
+  const list = E.monthDays(month), d = S.days[picked], did = d && (d.xp || d.ms >= 6e4);
+  // each circle fills with that day's minutes, up to the daily goal
+  const cell = (k, i) => { if (!k) return '<span></span>'; const on = has(k), f = on ? Math.max(.08, Math.min(1, min(k) / (S.days[k].goal || goal))) : 0, y = 30 - 28 * f, n = +k.slice(8);
+    return `<button data-act="day" data-arg="${k}" class="${on ? 'on' : ''} ${f === 1 ? 'full' : ''} ${on && i % 7 > 0 && has(list[i - 1]) ? 'a' : ''} ${on && i % 7 < 6 && has(list[i + 1]) ? 'z' : ''} ${k === now ? 'now' : ''}" ${k > now ? 'disabled' : ''} aria-pressed="${k === picked}" aria-label="${date(k, { day: 'numeric', month: 'long' })}, ${on ? `${min(k)} minutes` : 'no practice'}"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="cup" cx="16" cy="16" r="14"/>${on ? `<clipPath id="d${n}"><rect x="0" y="${y}" width="32" height="32"/></clipPath><circle class="fill" cx="16" cy="16" r="14" clip-path="url(#d${n})"/>` : ''}<text x="16" y="20.500">${n}</text></svg></button>`; };
+  const week = Array.from({ length: 7 }, (_, i) => { const x = new Date(now + 'T12:00'); x.setDate(x.getDate() - 6 + i); return E.dayKey(x); });
+  const c = Object.entries(S.cards).filter(([id]) => sent[id]).map(x => x[1]), total = Object.keys(sent).length, strong = c.filter(x => x.st >= 3).length, learning = c.length - strong;
+  const weak = weakList(), hard = Object.entries(S.tasks).filter(([t, [a, b]]) => TASK[t] && a + b >= 5).map(([t, [a, b]]) => [t, Math.round(a / (a + b) * 100)]).sort((a, b) => a[1] - b[1]);
+  const m = min(now), part = Math.min(1, today().ms / 6e4 / goal);
+  show(`<main class="page stat ${top ? 'in' : ''}"><h1>Stats</h1>
+  <section class="now-row"><svg class="ring" viewBox="0 0 132 132" role="img" aria-label="${m} of ${goal} minutes today"><circle cx="66" cy="66" r="58"/>${part ? `<circle class="go" cx="66" cy="66" r="58" pathLength="100" stroke-dasharray="${part * 100} 100"/>` : ''}<text class="n" x="66" y="73">${m}</text><text x="66" y="92">of ${goal} min</text></svg>
+    <div><b class="n">${plural(run, 'day')}</b><small>in a row</small><svg class="week" viewBox="0 0 132 18" role="img" aria-label="Practiced on ${week.filter(has).length} of the last 7 days">${week.map((k, i) => i && has(k) && has(week[i - 1]) ? `<path d="M${9 + (i - 1) * 19} 9h19"/>` : '').join('')}${week.map((k, i) => `<circle class="${has(k) ? 'on' : ''}" cx="${9 + i * 19}" cy="9" r="6"/>`).join('')}</svg>
+    <b class="n total">${mins(sum(Object.values(S.days), 'ms'))}</b><small>in total</small></div></section>
+  <section><div class="row month"><h2>${date(month + '-01', month.slice(0, 4) === now.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' })}</h2><span><button data-act="month" data-arg="-1" aria-label="Previous month" ${month <= first ? 'disabled' : ''}>${icon.left}</button><button data-act="month" data-arg="1" aria-label="Next month" ${month >= now.slice(0, 7) ? 'disabled' : ''}>${icon.right}</button></span></div>
+    <div class="grid">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}${list.map(cell).join('')}</div>
+    <div class="row picked"><b>${picked === now ? 'Today' : date(picked, { day: 'numeric', month: 'long' })}</b><span>${did ? `${min(picked)} min, ${d.neu || 0} new, ${d.rev || 0} reviewed` : '0 min'}</span></div></section>
+  <section><h2>Sentences</h2><button class="known" data-act="more" data-arg="dots" aria-expanded="${open === 'dots'}" aria-label="${strong} known well, ${learning} still learning, ${total - c.length} not started"><span class="row"><b class="n">${c.length}</b><small>of ${total}</small></span><span class="dotg">${Array.from({ length: total }, (_, i) => `<i class="${i < strong ? 'k' : i < c.length ? 'l' : ''}"></i>`).join('')}</span>
+    ${open === 'dots' ? `<span class="legend"><span><i class="k"></i>${strong} known well</span><span><i class="l"></i>${learning} learning</span><span><i></i>${total - c.length} to come</span></span>` : ''}</button></section>
+  ${hard.length ? `<section><h2>Tasks</h2><div class="hard">${hard.map(([t, p]) => `<button class="t-${t}" data-act="more" data-arg="${t}" aria-expanded="${open === t}" aria-label="${TASK[t]}, ${p}% right">${icon[t]}<span class="bar"><i style="width:${p}%"></i></span><b>${p}%</b>${open === t ? `<small>${TASK[t]}</small>` : ''}</button>`).join('')}</div></section>` : ''}
+  ${weak.length ? `<section><h2>Weak spots</h2><div>${weak.slice(0, 5).map(phrase).join('')}</div><button class="btn quiet" data-act="weak">Practice</button></section>` : ''}</main>${tabs('stats')}`, top);
 }
 const weakList = () => E.weakest(S).filter(id => sent[id]).map(id => sent[id]);
 async function Settings() {
@@ -290,7 +290,7 @@ function dlgGrade(ok) {
 
 // ---------- taps ----------
 const act = {
-  home: Home, phrases: Phrases, settings: Settings, stats: () => { month = picked = ''; Stats(); }, day: k => { picked = k; Stats(false); },
+  home: Home, phrases: Phrases, settings: Settings, stats: () => { month = picked = open = ''; Stats(); }, more: k => { open = open === k ? '' : k; Stats(false); }, day: k => { picked = k; Stats(false); },
   month: n => { const [y, m] = month.split('-'); month = E.dayKey(new Date(y, m - 1 + +n, 1, 12)).slice(0, 7); Stats(false); }, lesson: Lesson, part: startPart, dlg: Dialogue,
   weak: () => start('extra', E.practiceSteps(weakList().slice(0, 15), E.TYPES)), 'choose-practice': () => Practice(), many: n => { S.set.many = +n; save(); Practice(false); },
   task: t => { const on = chosen(); S.set.tasks = on.includes(t) ? on.filter(x => x !== t) : [...on, t]; save(); Practice(false); },
