@@ -19,5 +19,6 @@ export const icon = {
   map: i('<circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v5a3 3 0 0 0 3 3h6a3 3 0 0 1 3 2"/>'),
   list: i('<path d="M4 6h16M4 12h16M4 18h10"/>'), gear: i('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>'),
   flame: i('<path d="M8.500 14.500A2.500 2.500 0 0 0 11 12c0-1.380-.5-2-1-3-1.070-2.140-.22-4.050 2-6 .5 2.500 2 4.900 4 6.500s3 3.500 3 5.500a7 7 0 1 1-14 0c0-1.150.430-2.290 1-3a2.500 2.500 0 0 0 2.500 2.500z"/>'),
+  bus: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2" width="18" height="18" rx="4" fill="currentColor"/><path d="M5.5 20h3v2.500h-3zM15.500 20h3v2.500h-3z" fill="currentColor"/><rect x="5.500" y="6" width="13" height="6.500" rx="1.500" fill="var(--bg)"/><circle cx="7.500" cy="16.300" r="1.400" fill="var(--line)"/><circle cx="16.500" cy="16.300" r="1.400" fill="var(--line)"/></svg>',
   chart: i('<path d="M5 20v-7M12 20V4M19 20v-11"/>'), left: i('<path d="M15 5l-7 7 7 7"/>'), right: i('<path d="M9 5l7 7-7 7"/>'),
 };
