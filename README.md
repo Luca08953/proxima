@@ -37,6 +37,8 @@ Progress is tied to the Spanish text of a sentence and to the lesson id. New con
 
 Each new sentence goes through all of these once in its lesson, then through one per review, rotating: build from word boxes, fill in the blank, hear it and write Spanish, hear it and write English, say it from English, write it from English. That is why every sentence needs one [blank] word. Free practice goes through learned sentences once, with the types you pick, and leaves the review plan alone.
 
+The learner can also tap any word and add it to their own words, which are asked in both directions. The question is the meaning from `content/words*.txt` without the parts that contain Spanish, so put a plain meaning first: `llamas=you call; ¿cómo te llamas? what's your name`.
+
 ## Rules for the content
 
 Mexican Spanish, everyday use first, *tú* for peers and *usted* for staff, English marked (formal) or (informal) when it matters.

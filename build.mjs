@@ -68,8 +68,11 @@ for (const l of all) for (const s of [...l.sentences, ...l.dialogues.flatMap(d =
 if (missing.size) problems.push(`words without a meaning in content/words*.txt (${missing.size}): ${[...missing].join(' ')}`);
 if (problems.length) { console.error('Please fix:\n- ' + problems.join('\n- ')); process.exit(1); }
 
+// Every word also gets its own recording, for the learner's word list
+const say = {}; for (const w of Object.keys(gloss)) { const k = id(w); say[w] = k; if (!audio.has(k)) audio.set(k, { text: w, voice: 'main' }); }
+
 fs.mkdirSync(p('app/data'), { recursive: true }); fs.mkdirSync(p('app/audio'), { recursive: true });
-fs.writeFileSync(p('app/data/courses.json'), JSON.stringify({ courses, gloss }));
+fs.writeFileSync(p('app/data/courses.json'), JSON.stringify({ courses, gloss, say }));
 
 if (!process.argv.includes('--no-audio')) {
   const run = promisify(execFile), out = k => p('app/audio', k + '.m4a');

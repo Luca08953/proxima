@@ -63,6 +63,18 @@ test('free practice: every sentence once, only chosen types, spread evenly', () 
     const c = types.map(t => st.filter(x => x.t === t).length); assert.ok(Math.max(...c) - Math.min(...c) <= 1);
   }
 });
+test('word cards never show the Spanish they ask for, and accept every meaning', () => {
+  const { gloss, say } = JSON.parse(fs.readFileSync(new URL('./app/data/courses.json', import.meta.url)));
+  for (const [w, g] of Object.entries(gloss)) { const q = E.wordAsk(g); assert.ok(q.trim() && !/[¿:]/.test(q), w + ': ' + q); assert.ok(say[w], w); for (const x of q.split(/[;,]/)) assert.ok(E.checkWord(x, g), w + ': ' + x); assert.ok(E.checkSaid(w, { es: w })); }
+  assert.equal(E.wordAsk(gloss.llamas), 'you call'); assert.ok(E.checkWord('eat', gloss.comer)); assert.ok(E.checkWord('my name is', gloss.llamo)); assert.ok(E.checkWord("what's your name", gloss.llamas)); assert.ok(!E.checkWord('dog', gloss.casa)); assert.ok(!E.checkWord('', gloss.casa));
+});
+test('words are asked both ways, never twice in a row', () => {
+  const now = Date.now(); for (let k = 0; k < 200; k++) for (const n of [2, 3, 8, 15]) {
+    const v = Object.fromEntries(Array.from({ length: n }, (_, i) => ['w' + i, k % 2 ? { wes: { due: Math.random() < .5 ? now + 1e9 : 0 } } : {}])), st = E.wordSteps(v, Object.keys(v));
+    if (!(k % 2)) { assert.equal(st.length, 2 * n); for (let i = 1; i < st.length; i++) assert.notEqual(st[i].id, st[i - 1].id); }
+    for (const w in v) assert.deepEqual(st.filter(x => x.id === w).map(x => x.t).sort(), E.wordDue(v[w]).sort());
+  }
+});
 test('weak spots come after mistakes and leave after right answers', () => {
   const o = { slip: {}, tasks: {} }; E.track(o, 'a', 'speak', false); E.track(o, 'b', 'type', false); E.track(o, 'b', 'type', false); assert.deepEqual(E.weakest(o), ['b', 'a']);
   E.track(o, 'a', 'speak', true); assert.equal(E.weakest(o).length, 2); E.track(o, 'a', 'speak', true); assert.deepEqual(E.weakest(o), ['b']); assert.deepEqual(o.tasks.speak, [2, 1]);
