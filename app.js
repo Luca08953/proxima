@@ -74,7 +74,7 @@ function Home() {
     : n ? `<div><h2>Next up</h2><p class="soft">${esc(n.sub)}</p></div><button class="btn" data-act="${n.act}" data-arg="${n.arg || ''}">${esc(n.label)}</button>`
     : `<div><h2>You finished every station</h2><p class="soft">Reviews keep coming. It's time to add the next weeks.</p></div>`}
     <div><div class="row small"><span class="soft">Today</span><b>${min} of ${goal} min</b></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, min / goal * 100)}%"></i></div></div>
-    ${!S.ses && Object.keys(S.cards).length && !due().length ? '<button class="btn quiet" data-act="extra">Practice my weakest sentences</button>' : ''}</section>
+    ${!S.ses && learned().length ? '<button class="btn quiet" data-act="choose-practice">Practice what I learned</button>' : ''}</section>
   ${lines.map((l, i) => `<section class="${l.color}"><div class="lhead"><b>${i + 1}</b><div><h2 lang="es">${esc(l.title)}</h2><span class="soft small">${esc(l.sub)}</span></div></div>
     ${l.lessons.map(x => `<button class="stop ${lessonDone(x) ? 'done' : n?.l === x ? 'now' : ''}" data-act="lesson" data-arg="${x.id}"><div class="tile">${icon[x.icon] || icon.star}</div><div><b lang="es">${esc(x.title)}</b><span class="soft small">${esc(x.sub)}</span></div><span class="soft small">${lessonDone(x) ? 'Done' : doneParts(x) ? `${doneParts(x)}/${E.parts(x).length}` : ''}</span></button>`).join('')}</section>`).join('')}
   </main>${tabs('home')}`);
@@ -148,9 +148,19 @@ let X = null, last = 0; // X: what's on screen now
 const tick = () => { const n = Date.now(); if (last) today().ms += Math.min(n - last, 6e4); last = n; };
 function start(kind, steps, key = '') { S.ses = { kind, key, steps, i: 0, right: 0, wrong: 0, graded: {}, neu: 0 }; save(); last = Date.now(); Step(); }
 const startPart = k => { const [id, i] = k.split('#'), l = lessons.find(x => x.id === id); const st = E.lessonSteps(E.parts(l)[i]); start('lesson', i === '0' && l.tip && !S.parts[k] ? [{ t: 'tip', id: st[0].id }, ...st] : st, k); };
-function extra() {
-  const it = Object.entries(S.cards).filter(([id]) => sent[id]).sort((a, b) => a[1].st - b[1].st || b[1].miss - a[1].miss).slice(0, 15).map(([id, card]) => ({ s: sent[id], card }));
-  start('extra', E.reviewSteps(it, Math.random, Math.floor(Math.random() * 6)));
+// ---------- free practice ----------
+const TASK = { tiles: 'Build the sentence', blank: 'Fill in the blank', listen: 'What do you hear?', mean: 'Listen and translate', speak: 'Say it in Spanish', type: 'Write it in Spanish' };
+const MARK = { speak: '🎤', mean: '🇬🇧' }, mark = t => MARK[t] ? `<span class="mark" aria-hidden="true">${MARK[t]}</span>` : '';
+const task = (t, name = TASK[t]) => `<h1 class="task">${mark(t)}${name}</h1>`;
+const learned = () => Object.entries(S.cards).filter(([id]) => sent[id]).sort((a, b) => a[1].st - b[1].st || b[1].miss - a[1].miss).map(([id]) => sent[id]); // weakest first
+const chosen = () => E.TYPES.filter(t => (S.set.tasks || E.TYPES).includes(t));
+function Practice(top = true) {
+  view = 'practice'; const all = learned(), on = chosen(), sizes = [10, 20, 50].filter(n => n < all.length), size = sizes.includes(S.set.many) ? S.set.many : 0, n = size || all.length;
+  show(`<main class="page"><button class="back" data-act="home" aria-label="Back">${icon.close}</button><h1>Practice</h1><p class="soft">Go through the ${plural(all.length, 'sentence')} you have learned, with the tasks you want.</p>
+  <section class="sect"><div class="row"><h2>Which tasks?</h2><button class="link" data-act="tasks">${on.length === E.TYPES.length ? 'Clear all' : 'Select all'}</button></div>
+    ${E.TYPES.map(t => `<button class="pickt t-${t}" data-act="task" data-arg="${t}" role="checkbox" aria-checked="${on.includes(t)}"><i>${on.includes(t) ? icon.check : ''}</i><span>${TASK[t]}</span>${mark(t)}</button>`).join('')}</section>
+  ${sizes.length ? `<section class="sect"><h2>How many sentences?</h2><div class="seg wide">${[...sizes, 0].map(k => `<button data-act="many" data-arg="${k}" class="${k === size ? 'on' : ''}" aria-pressed="${k === size}">${k || `All ${all.length}`}</button>`).join('')}</div>${size ? '<p class="soft small">You get the ones you know least.</p>' : ''}</section>` : ''}
+  <section class="sect"><button class="btn" data-act="practice" ${on.length ? '' : 'disabled'}>${on.length ? `Start ${plural(n, 'exercise')}` : 'Choose at least one task'}</button><p class="soft small">${on.length > 1 ? 'Each sentence comes once, in one of your tasks. ' : ''}You can stop any time and continue later. Your review plan stays the same.</p></section></main>`, top);
 }
 const frame = (body, foot, p) => `<div class="ex"><div class="exh"><button data-act="quit" aria-label="Close">${icon.close}</button><div class="track" role="progressbar" aria-valuenow="${Math.round(p * 100)}"><i style="width:${Math.max(3, p * 100)}%"></i></div></div><div class="exb">${body}</div><div class="exf" id="foot">${foot}</div></div>`;
 const tilesUI = () => `<div class="ans" lang="es" aria-label="Your answer">${X.pick.map((i, n) => `<button class="tl" data-act="unpick" data-arg="${n}">${X.tl[i]}</button>`).join('')}</div><div class="bank" lang="es">${X.tl.map((w, i) => `<button class="tl ${X.pick.includes(i) ? 'used' : ''}" data-act="pick" data-arg="${i}">${w}</button>`).join('')}</div>`;
@@ -169,12 +179,12 @@ function Step() {
   let body, foot = '<button class="btn" data-act="check" disabled>Check</button>';
   if (t === 'tip') { body = `<h1 lang="es">${esc(home[id].title)}</h1>${tip(home[id].tip)}`; foot = '<button class="btn" data-act="go">Got it</button>'; }
   if (t === 'intro') { body = `<h1 class="task">New sentence</h1><div class="mid">${snd(s.id, s.es, 'big')}${slow(s.id, s.es)}</div><div class="es" lang="es">${tapWords(s.es)}</div><p class="ask">${esc(s.en)}</p><p class="soft small">Say it out loud once. Tap a word for its meaning.</p>`; foot = '<button class="btn" data-act="go">Continue</button>'; }
-  if (t === 'tiles') body = `<h1 class="task">Build the sentence</h1><p class="ask">${esc(s.en)}</p>${tilesUI()}`;
-  if (t === 'type') body = `<h1 class="task">Write it in Spanish</h1><p class="ask">${esc(s.en)}</p>${typeUI()}`;
-  if (t === 'listen') { body = `<h1 class="task">What do you hear?</h1><div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>${typeUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
-  if (t === 'blank') { X.ch = E.choices(s, pool); body = `<h1 class="task">Fill in the blank</h1><p class="ask">${esc(s.en)}</p><div class="es" lang="es">${esc(s.es).replace(new RegExp(`(?<![\\p{L}])${s.blank}(?![\\p{L}])`, 'u'), '<span class="gap">&nbsp;</span>')}</div><div class="opts" lang="es">${X.ch.map((c, i) => `<button class="tl" data-act="choose" data-arg="${i}">${c}</button>`).join('')}</div>`; foot = ''; }
-  if (t === 'mean') { body = `<h1 class="task">${q.noAudio ? 'What does it mean?' : 'Listen and translate'}</h1>${q.noAudio ? `<div class="es" lang="es">${esc(s.es)}</div>` : `<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>`}${typeUI(true)}`; foot += `<div class="mid"><button class="link" data-act="reveal">I don't know</button>${q.noAudio ? '' : '<button class="link" data-act="noaudio">I can\'t listen now</button>'}</div>`; }
-  if (t === 'speak') { body = `<h1 class="task">Say it in Spanish</h1><p class="ask">${esc(s.en)}</p>${sayUI()}`; foot = sayBtn + '<button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
+  if (t === 'tiles') body = `${task(t)}<p class="ask">${esc(s.en)}</p>${tilesUI()}`;
+  if (t === 'type') body = `${task(t)}<p class="ask">${esc(s.en)}</p>${typeUI()}`;
+  if (t === 'listen') { body = `${task(t)}<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>${typeUI()}`; foot += '<button class="link" data-act="noaudio">I can\'t listen right now</button>'; }
+  if (t === 'blank') { X.ch = E.choices(s, pool); body = `${task(t)}<p class="ask">${esc(s.en)}</p><div class="es" lang="es">${esc(s.es).replace(new RegExp(`(?<![\\p{L}])${s.blank}(?![\\p{L}])`, 'u'), '<span class="gap">&nbsp;</span>')}</div><div class="opts" lang="es">${X.ch.map((c, i) => `<button class="tl" data-act="choose" data-arg="${i}">${c}</button>`).join('')}</div>`; foot = ''; }
+  if (t === 'mean') { body = `${task(t, q.noAudio ? 'What does it mean?' : undefined)}${q.noAudio ? `<div class="es" lang="es">${esc(s.es)}</div>` : `<div class="mid">${snd(s.id, s.es, 'big med')}${slow(s.id, s.es)}</div>`}${typeUI(true)}`; foot += `<div class="mid"><button class="link" data-act="reveal">I don't know</button>${q.noAudio ? '' : '<button class="link" data-act="noaudio">I can\'t listen now</button>'}</div>`; }
+  if (t === 'speak') { body = `${task(t)}<p class="ask">${esc(s.en)}</p>${sayUI()}`; foot = sayBtn + '<button class="link" data-act="nospeak">I can\'t speak right now</button>'; }
   show(frame(body, foot, q.i / q.steps.length)); $('.ex').classList.add('t-' + t);
   if (t === 'intro' || t === 'listen' || (t === 'mean' && !q.noAudio)) play(s.id, false, s.es); else hush();
   bindType();
@@ -232,7 +242,7 @@ function Turn() {
   X = { dlg: true, t: speak ? 'speak' : 'tiles', s, tl: E.tiles(s, d.turns), pick: [], done: false, tries: 0 };
   const hist = d.turns.slice(0, n + (t.who === 'A' ? 1 : 0)).map(x => `<div class="bub ${x.who === 'B' ? 'b' : ''}"><div class="es" lang="es">${x.who === 'A' ? tapWords(x.es) : esc(x.es)}</div><div class="soft small">${esc(x.en)}</div></div>`).join('');
   const seg = `<div class="seg">${[['build', 'Build'], ['speak', 'Speak']].map(([m, x]) => `<button data-act="dmode" data-arg="${m}" class="${S.set.dmode === m ? 'on' : ''}" aria-pressed="${S.set.dmode === m}">${x}</button>`).join('')}</div>`;
-  const html = frame(`${n ? '' : `<div><h1>${esc(d.title)}</h1><p class="soft">${esc(d.scene)}</p></div>`}${hist}${t.who === 'B' ? `<div id="mine" style="display:grid;gap:14px"><p><span class="soft">Your turn:</span> <b>${esc(t.en)}</b></p>${speak ? sayUI() : tilesUI()}</div>` : ''}`,
+  const html = frame(`${n ? '' : `<div><h1>${esc(d.title)}</h1><p class="soft">${esc(d.scene)}</p></div>`}${hist}${t.who === 'B' ? `<div id="mine" style="display:grid;gap:14px"><p>${speak ? mark('speak') : ''}<span class="soft">Your turn:</span> <b>${esc(t.en)}</b></p>${speak ? sayUI() : tilesUI()}</div>` : ''}`,
     t.who === 'A' ? `<div class="mid">${snd(t.a, t.es)}${slow(t.a, t.es)}</div><button class="btn" data-act="turn">Continue</button>` : speak ? sayBtn + '<button class="link" data-act="dmode" data-arg="build">Build it from words instead</button>' : '<button class="btn" data-act="check" disabled>Check</button>', n / d.turns.length).replace('</div></div><div class="exb">', `</div>${seg}</div><div class="exb">`);
   show(html); const b = $('.exb'); b.scrollTop = n ? b.scrollHeight : 0;
   if (t.who === 'A') play(t.a, false, t.es); else if (D.n && !speak) hush(); bindType();
@@ -248,7 +258,11 @@ function dlgGrade(ok) {
 // ---------- taps ----------
 const act = {
   home: Home, phrases: Phrases, settings: Settings, stats: () => { month = picked = ''; Stats(); }, day: k => { picked = k; Stats(false); },
-  month: n => { const [y, m] = month.split('-'); month = E.dayKey(new Date(y, m - 1 + +n, 1, 12)).slice(0, 7); Stats(false); }, lesson: Lesson, part: startPart, dlg: Dialogue, extra,
+  month: n => { const [y, m] = month.split('-'); month = E.dayKey(new Date(y, m - 1 + +n, 1, 12)).slice(0, 7); Stats(false); }, lesson: Lesson, part: startPart, dlg: Dialogue,
+  'choose-practice': () => Practice(), many: n => { S.set.many = +n; save(); Practice(false); },
+  task: t => { const on = chosen(); S.set.tasks = on.includes(t) ? on.filter(x => x !== t) : [...on, t]; save(); Practice(false); },
+  tasks: () => { S.set.tasks = chosen().length === E.TYPES.length ? [] : [...E.TYPES]; save(); Practice(false); },
+  practice: () => { const all = learned(); start('extra', E.practiceSteps(all.slice(0, S.set.many || all.length), chosen())); },
   review: () => start('review', E.reviewSteps(due().slice(0, 20))), resume: () => { last = Date.now(); Step(); },
   drop: () => { if (confirm('Leave this session? Its remaining exercises will be discarded.')) { S.ses = null; save(); Home(); } },
   quit: () => { hush(); last = 0; save(); Home(); },
