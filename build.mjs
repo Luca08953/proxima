@@ -33,6 +33,7 @@ function parse(file) {
     const l = raw.trim(); if (!l || l.startsWith('#')) return;
     const bad = m => problems.push(`${file}:${n + 1} ${m}`);
     const sp = l.indexOf(' '), kind = l.slice(0, sp), rest = l.slice(sp + 1);
+    if (/^TIP|^T /.test(l) || (lesson?.tip && !lesson.sentences.length)) if ((l.match(/\*/g) || []).length % 2) bad('a *star* is missing its partner');
     const c = rest.split('|').map(s => s.trim());
     if (kind === 'COURSE') { course.id = c[0]; course.title = c[1]; }
     else if (kind === 'LINE') { line = { title: c[0], sub: c[1], color: c[2], lessons: [] }; course.lines.push(line); }

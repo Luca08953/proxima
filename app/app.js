@@ -103,7 +103,8 @@ function ride(h) {
   const bus = $('.bus'), y = old.getBoundingClientRect(), z = to.getBoundingClientRect(), gap = y.top + y.height / 2 - z.top - z.height / 2; bus.style.transform = `translateY(${gap}px)`;
   new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); bus.style.transform = ''; bus.animate([{ transform: `translateY(${gap}px)` }, { transform: 'none' }], { duration: 1100, delay: 250, fill: 'backwards', easing: 'cubic-bezier(.45,0,.2,1)' }); }, { threshold: 1, rootMargin: '0px 0px -90px' }).observe(to);
 }
-const tip = t => t ? `<div class="card tip"><h2>${esc(t.title)}</h2>${t.body.reduce((h, b) => Array.isArray(b) ? (h.endsWith('</table>') ? h.slice(0, -8) : h + '<table>') + `<tr><td lang="es">${esc(b[0])}</td><td>${esc(b[1])}</td></tr></table>` : h + `<p>${esc(b)}</p>`, '')}</div>` : '';
+const spanish = x => esc(x).replace(/\*(.+?)\*/g, '<i lang="es">$1</i>'); // *stars* in the content
+const tip = t => t ? `<div class="card tip"><h2>${spanish(t.title)}</h2>${t.body.reduce((h, b) => Array.isArray(b) ? (h.endsWith('</table>') ? h.slice(0, -8) : h + '<table>') + `<tr><td>${spanish(b[0])}</td><td>${spanish(b[1])}</td></tr></table>` : h + `<p>${spanish(b)}</p>`, '')}</div>` : '';
 function Lesson(id) {
   view = 'lesson'; const l = lessons.find(x => x.id === id);
   show(`<main class="page ${l.color}"><button class="back" data-act="home" aria-label="Back">${icon.left}</button><h1 lang="es">${esc(l.title)}</h1><p class="soft">${esc(l.sub)}</p>
@@ -188,7 +189,7 @@ function start(kind, steps, key = '') { S.ses = { kind, key, steps, i: 0, right:
 const startPart = k => { const [id, i] = k.split('#'), l = lessons.find(x => x.id === id); const st = E.lessonSteps(E.parts(l)[i]); start('lesson', i === '0' && l.tip && !S.parts[k] ? [{ t: 'tip', id: st[0].id }, ...st] : st, k); };
 // ---------- free practice ----------
 const TASK = { tiles: 'Build the sentence', blank: 'Fill in the blank', listen: 'What do you hear?', mean: 'Listen and translate', speak: 'Say it in Spanish', type: 'Write it in Spanish' };
-const MARK = { speak: '🎤', mean: '🇬🇧' }, mark = t => MARK[t] ? `<span class="mark" aria-hidden="true">${MARK[t]}</span>` : '';
+const mark = t => `<span class="mark">${icon[t]}</span>`; // the same icons as in Stats
 const task = (t, name = TASK[t]) => `<h1 class="task">${mark(t)}${name}</h1>`;
 const learned = () => Object.entries(S.cards).filter(([id]) => sent[id]).sort((a, b) => a[1].st - b[1].st || b[1].miss - a[1].miss).map(([id]) => sent[id]); // weakest first
 const chosen = () => E.TYPES.filter(t => (S.set.tasks || E.TYPES).includes(t));
@@ -203,9 +204,9 @@ function Practice(top = true) {
 let shown = 0; // where the progress bar was
 const frame = (body, foot, p) => { const to = Math.max(3, p * 100), from = Math.abs(to - shown) > 20 ? to : shown; shown = to; return `<div class="ex"><div class="exh"><button data-act="quit" aria-label="Close">${icon.close}</button><div class="track" role="progressbar" aria-valuenow="${Math.round(p * 100)}"><i style="width:${from}%" data-to="${to}%"></i></div></div><div class="exb">${body}</div><div class="exf" id="foot">${foot}</div></div>`; };
 const tilesUI = () => `<div class="ans" lang="es" aria-label="Your answer">${X.pick.map((i, n) => `<button class="tl" data-tile="${i}" data-act="unpick" data-arg="${n}">${X.tl[i]}</button>`).join('')}</div><div class="bank" lang="es">${X.tl.map((w, i) => `<button class="tl ${X.pick.includes(i) ? 'used' : ''}" data-tile="${i}" data-act="pick" data-arg="${i}">${w}</button>`).join('')}</div>`;
-const typeUI = (en = false) => `<input class="type" id="in" lang="${en ? 'en' : 'es'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type it in ${en ? 'English' : 'Spanish'}" aria-label="Your answer">${en ? '' : `<div class="acc" lang="es">${[...'áéíóúñ'].map(c => `<button data-act="acc" data-arg="${c}">${c}</button>`).join('')}</div>`}`;
+const typeUI = (en = false) => `<textarea class="type" id="in" rows="1" lang="${en ? 'en' : 'es'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type it in ${en ? 'English' : 'Spanish'}" aria-label="Your answer"></textarea>${en ? '' : `<div class="acc" lang="es">${[...'áéíóúñ'].map(c => `<button data-act="acc" data-arg="${c}">${c}</button>`).join('')}</div>`}`;
 
-const sayUI = (en = false) => `<p class="soft hint">Say it out loud, then check yourself. Or tap the field and dictate it with your keyboard.</p><input class="type" id="in" lang="${en ? 'en' : 'es'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${en ? 'Dictate or type it in English' : 'Dictate it in Spanish'}" aria-label="Dictate your answer, optional">`;
+const sayUI = (en = false) => `<p class="soft hint">Say it out loud, then check yourself. Or tap the field and dictate it with your keyboard.</p><textarea class="type" id="in" rows="1" lang="${en ? 'en' : 'es'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${en ? 'Dictate or type it in English' : 'Dictate it in Spanish'}" aria-label="Dictate your answer, optional"></textarea>`;
 const sayBtn = '<button class="btn" id="say" data-act="check">Show the answer</button>';
 
 function Step() {
@@ -240,7 +241,9 @@ function WordStep(t, w) {
 const selfCheck = () => ['speak', 'wes', 'wen'].includes(X.t);
 // What the answer panel says below the Spanish: for words the full meaning and a sentence from the lessons
 const answer = s => { if (!s.w) return esc(s.en); const x = example(s.w); return esc(gloss[s.w]) + (x ? `<span class="exm"><span lang="es">${esc(x.es)}</span> ${esc(x.en)}</span>` : ''); };
-function bindType() { const f = $('#in'); if (!f) return; const free = selfCheck(); if (!free || S.set.dictate) f.focus({ preventScroll: true }); f.oninput = () => { if (free) $('#say').textContent = f.value.trim() ? 'Check' : 'Show the answer'; else $('[data-act=check]').disabled = !f.value.trim(); }; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); X.done ? act.go() : f.value.trim() && act.check(); } }; }
+// The answer box gets taller with the text, so a long answer stays readable
+function grow(f) { f.style.height = 'auto'; f.style.height = f.scrollHeight + 4 + 'px'; const b = $('.exb'), over = ($('.acc') || f).getBoundingClientRect().bottom + 8 - b.getBoundingClientRect().bottom; if (over > 0) b.scrollTop += over; }
+function bindType() { const f = $('#in'); if (!f) return; const free = selfCheck(); if (!free || S.set.dictate) f.focus({ preventScroll: true }); f.oninput = () => { grow(f); if (free) $('#say').textContent = f.value.trim() ? 'Check' : 'Show the answer'; else $('[data-act=check]').disabled = !f.value.trim(); }; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); X.done ? act.go() : f.value.trim() && act.check(); } }; }
 // Words travel between the word boxes and the answer. They start from where they are on screen, so quick taps never make them jump
 const tileSpots = () => new Map([...document.querySelectorAll('.tl[data-tile]:not(.used)')].map(e => [e.dataset.tile, e]));
 function redraw() {
@@ -260,7 +263,7 @@ function grade(ok, o = {}) {
   X.undo = JSON.stringify({ card: S.cards[s.id] || null, q, day: today(), slip: S.slip, tasks: S.tasks });
   apply(ok);
   document.activeElement?.blur?.();
-  $('.exb').querySelectorAll('button,input').forEach(b => { if (!b.matches('.snd,.link')) b.disabled = true; });
+  $('.exb').querySelectorAll('button,textarea').forEach(b => { if (!b.matches('.snd,.link')) b.disabled = true; });
   $('#foot').outerHTML = `<div class="fb ${ok ? 'y' : 'n'}" id="foot" role="status"><h2>${ok ? icon.check + ['¡Muy bien!', '¡Eso!', '¡Perfecto!', '¡Órale!'][q.i % 4] : 'Not quite'}</h2>${note ? `<p>${note}</p>` : ''}<div class="row"><div><div class="es" lang="es">${tapWords(o.best && ok ? o.best : s.es)}</div><p class="small">${answer(s)}</p></div>${snd(s.id, s.es)}</div><button class="btn" data-act="go">Continue</button>${!ok && X.typed ? '<button class="link" data-act="override">My answer was also right</button>' : ''}</div>`;
   $('#foot .btn').focus({ preventScroll: true });
   play(s.id, false, s.es);

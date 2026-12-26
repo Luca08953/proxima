@@ -1,4 +1,5 @@
 COURSE cdmx-basics | Mexico City basics
+# Explanations (TIP): put *stars* around Spanish words, they are shown in italics and the colour of the line
 # Sentence lines:  Spanish with the [blank] word | English | other accepted answers ; separated | d: wrong choices, for the blank
 
 LINE Primeros pasos | First steps | pink
@@ -6,15 +7,15 @@ LINE Primeros pasos | First steps | pink
 LESSON hola | Hola | Greetings and sounds | wave
 TIP Spanish sounds are regular
 Every letter almost always sounds the same, so you can read a word aloud as soon as you know the rules.
-T a e i o u ; ah, eh, ee, oh, oo. Short and clean
-T h ; always silent: hola = "ola"
-T j, and g before e or i ; a strong h: Juan, gente
-T ll and y ; like y in "yes": llamo
-T ñ ; ny, as in canyon: mañana
-T qu ; just k: qué = "keh"
-T rr, or r at the start ; rolled: perro, Roma
-Stress the second-last syllable, unless an accent mark shows you where to put it: es-TÁS.
-In Mexico, tú is for friends and classmates. Usted is for strangers, staff and older people.
+T *a e i o u* ; ah, eh, ee, oh, oo. Short and clean
+T *h* ; always silent: *hola* = "ola"
+T *j*, and *g* before e or i ; a strong h: *Juan*, *gente*
+T *ll* and *y* ; like y in "yes": *llamo*
+T *ñ* ; ny, as in canyon: *mañana*
+T *qu* ; just k: *qué* = "keh"
+T *rr*, or *r* at the start ; rolled: *perro*, *Roma*
+Stress the second-last syllable, unless an accent mark shows you where to put it: *es-TÁS*.
+In Mexico, *tú* is for friends and classmates. *Usted* is for strangers, staff and older people.
 S Buenos [días]. | Good morning. | Buen día
 S Buenas [tardes]. | Good afternoon.
 S Buenas [noches]. | Good evening. / Good night.
@@ -36,11 +37,11 @@ S Que te vaya [bien]. | Take care. (when parting)
 
 LESSON ayuda | ¿Mande? | When you don't understand | speech
 TIP Saying no, and asking
-Put no directly before the verb: hablo (I speak) → no hablo (I don't speak).
+Put *no* directly before the verb: *hablo* (I speak) → *no hablo* (I don't speak).
 To turn a statement into a question, just raise your voice at the end. The words stay the same.
-T Habla inglés. ; You speak English. (formal)
-T ¿Habla inglés? ; Do you speak English?
-¿Mande? is the polite Mexican way to say "Pardon?". You'll hear it every day.
+T *Habla inglés.* ; You speak English. (formal)
+T *¿Habla inglés?* ; Do you speak English?
+*¿Mande?* is the polite Mexican way to say "Pardon?". You'll hear it every day.
 S No [entiendo]. | I don't understand.
 S No [hablo] mucho español. | I don't speak much Spanish. | Yo no hablo mucho español | d: habla, hablas, hablan
 S Estoy [aprendiendo] español. | I'm learning Spanish.
@@ -59,15 +60,15 @@ S ¿[Mande]? | Pardon? (polite, Mexican)
 S [Necesito] ayuda. | I need help. | Yo necesito ayuda
 
 LESSON me-llamo | Me llamo | Introducing yourself | person
-TIP Ser: who you are
-Use ser for identity, origin and profession. The verb already says who, so you can usually drop yo, tú and so on.
-T yo soy ; I am
-T tú eres ; you are (informal)
-T él, ella, usted es ; he, she is, you are (formal)
-T nosotros somos ; we are
-T ellos, ustedes son ; they are, you all are
-Mexico uses ustedes for every group. You can ignore the vosotros forms you may see in books.
-Me llamo means "I call myself". Swap in your own name when you say it.
+TIP *Ser*: who you are
+Use *ser* for identity, origin and profession. The verb already says who, so you can usually drop *yo*, *tú* and so on.
+T *yo soy* ; I am
+T *tú eres* ; you are (informal)
+T *él, ella, usted es* ; he, she is, you are (formal)
+T *nosotros somos* ; we are
+T *ellos, ustedes son* ; they are, you all are
+Mexico uses *ustedes* for every group. You can ignore the *vosotros* forms you may see in books.
+*Me llamo* means "I call myself". Swap in your own name when you say it.
 S ¿Cómo te [llamas]? | What's your name? (informal)
 S Me [llamo] Alex. ¿Y tú? | My name is Alex. And you?
 S ¿De dónde [eres]? | Where are you from? (informal) | ¿De dónde eres tú? | d: es, soy, son
@@ -98,15 +99,15 @@ B Hasta luego. | See you later.
 
 LESSON hora | ¿Qué hora es? | Numbers, days and time | clock
 TIP Numbers to 20 and the time
-T 1–5 ; uno, dos, tres, cuatro, cinco
-T 6–10 ; seis, siete, ocho, nueve, diez
-T 11–15 ; once, doce, trece, catorce, quince
-T 16–20 ; dieciséis, diecisiete, dieciocho, diecinueve, veinte
-T lunes – domingo ; lunes, martes, miércoles, jueves, viernes, sábado, domingo
-Use es la for one o'clock and son las for every other hour.
-T y cuarto ; quarter past
-T y media ; half past. Las ocho y media is 8:30
-At a time is a las. On a day is el: el viernes.
+T 1–5 ; *uno, dos, tres, cuatro, cinco*
+T 6–10 ; *seis, siete, ocho, nueve, diez*
+T 11–15 ; *once, doce, trece, catorce, quince*
+T 16–20 ; *dieciséis, diecisiete, dieciocho, diecinueve, veinte*
+T Monday – Sunday ; *lunes, martes, miércoles, jueves, viernes, sábado, domingo*
+Use *es la* for one o'clock and *son las* for every other hour.
+T *y cuarto* ; quarter past
+T *y media* ; half past. *Las ocho y media* is 8:30
+At a time is *a las*. On a day is *el*: *el viernes*.
 S ¿Cuál es tu [número]? | What's your number? (informal)
 S Mi número [es] cinco, cinco, ocho, dos. | My number is five, five, eight, two.
 S Somos [cuatro] personas. | There are four of us. | Somos cuatro
@@ -126,12 +127,12 @@ S Llego en [veinte] minutos. | I'll arrive in twenty minutes.
 
 LESSON cafe | Un café, por favor | At the café | cup
 TIP Three polite ways to order
-Quiero (I want) is clear, but it sounds softer as a question.
-T ¿Me da…? ; Can I have…? (literally: do you give me?)
-T ¿Me trae…? ; Can you bring me…?
-T Quisiera… ; I would like…
-Con means with and sin means without. Those two words customise almost any order.
-Agua natural is still water. Agua mineral is sparkling.
+*Quiero* (I want) is clear, but it sounds softer as a question.
+T *¿Me da…?* ; Can I have…? (literally: do you give me?)
+T *¿Me trae…?* ; Can you bring me…?
+T *Quisiera…* ; I would like…
+*Con* means with and *sin* means without. Those two words customise almost any order.
+*Agua natural* is still water. *Agua mineral* is sparkling.
 S [Quiero] un café, por favor. | I want a coffee, please. | | d: Quiere, Quieres, Queremos
 S ¿Me [da] un café con leche, por favor? | Can I have a coffee with milk, please?
 S Para [llevar], por favor. | To go, please.
@@ -163,14 +164,14 @@ A Sí, claro. | Yes, of course.
 
 LESSON genero | El, la, los, las | Things around you | house
 TIP Every noun has a gender
-Nouns ending in -o are usually masculine and those in -a feminine. Learn the article together with the noun.
-T el libro, un libro ; the book, a book
-T la mesa, una mesa ; the table, a table
-T los libros ; the books
-T las mesas ; the tables
-Adjectives match the noun and usually come after it: una casa bonita, unos tacos baratos.
-Watch out for exceptions such as el problema and el día.
-Hay means both "there is" and "there are".
+Nouns ending in *-o* are usually masculine and those in *-a* feminine. Learn the article together with the noun.
+T *el libro, un libro* ; the book, a book
+T *la mesa, una mesa* ; the table, a table
+T *los libros* ; the books
+T *las mesas* ; the tables
+Adjectives match the noun and usually come after it: *una casa bonita, unos tacos baratos*.
+Watch out for exceptions such as *el problema* and *el día*.
+*Hay* means both "there is" and "there are".
 S La casa es muy [bonita]. | The house is very pretty. | | d: bonito, bonitas, bonitos
 S El departamento es [pequeño]. | The apartment is small. | | d: pequeña, pequeños, pequeñas
 S Mi [cuarto] es grande. | My room is big. | Mi habitación es grande ; Mi recámara es grande
@@ -189,16 +190,16 @@ S La tienda está [abierta]. | The store is open. | | d: abierto, abiertos, cerr
 S El banco está [cerrado]. | The bank is closed. | | d: cerrada, cerrados, abierto
 
 LESSON estar | ¿Dónde estás? | How and where you are | pin
-TIP Ser or estar?
-Both mean "to be". Estar is for where something is and how it is right now.
-T yo estoy ; I am
-T tú estás ; you are (informal)
-T él, ella, usted está ; he, she is, you are (formal)
-T nosotros estamos ; we are
-T ellos, ustedes están ; they are, you all are
-La sopa es buena: soup is good in general. La sopa está fría: this soup is cold now.
-One exception: events take ser. La fiesta es en mi casa.
-Hunger, thirst and cold use tener (to have): tengo hambre.
+TIP *Ser* or *estar*?
+Both mean "to be". *Estar* is for where something is and how it is right now.
+T *yo estoy* ; I am
+T *tú estás* ; you are (informal)
+T *él, ella, usted está* ; he, she is, you are (formal)
+T *nosotros estamos* ; we are
+T *ellos, ustedes están* ; they are, you all are
+*La sopa es buena*: soup is good in general. *La sopa está fría*: this soup is cold now.
+One exception: events take *ser*. *La fiesta es en mi casa.*
+Hunger, thirst and cold use *tener* (to have): *tengo hambre*.
 S ¿Dónde [estás]? | Where are you? (informal) | | d: eres, está, estoy
 S [Estoy] en casa. | I'm at home. | | d: Soy, Está, Es
 S [Estamos] en la Roma. | We're in Roma. (the neighborhood) | | d: Somos, Están, Estoy
@@ -220,13 +221,13 @@ LINE La mesa y la calle | Food and street life | blue
 
 LESSON tacos | Con todo | At the taquería | taco
 TIP How a taquería works
-Order a few tacos at a time, and pay at the end. The vendor asks "¿Con todo?", which means with onion and cilantro.
-T al pastor ; marinated pork from the spit
-T bistec ; beef
-T suadero ; tender brisket-style beef
-T agua de jamaica ; hibiscus drink
-In Mexico City a quesadilla doesn't always include cheese, so say "con queso" if you want it.
-"No pica" (it's not spicy) is a very relative statement here.
+Order a few tacos at a time, and pay at the end. The vendor asks "*¿Con todo?*", which means with onion and cilantro.
+T *al pastor* ; marinated pork from the spit
+T *bistec* ; beef
+T *suadero* ; tender brisket-style beef
+T *agua de jamaica* ; hibiscus drink
+In Mexico City a *quesadilla* doesn't always include cheese, so say "*con queso*" if you want it.
+"*No pica*" (it's not spicy) is a very relative statement here.
 S ¿Me da dos [tacos] al pastor, por favor? | Can I have two tacos al pastor, please?
 S ¿Con [todo]? | With everything? (onion and cilantro)
 S [Sin] cebolla, por favor. | Without onion, please. | | d: Con, Para, De
@@ -259,11 +260,11 @@ B Quédese con el cambio. | Keep the change.
 
 LESSON restaurante | La cuenta | At the restaurant | fork
 TIP Asking for things at the table
-Start requests with ¿Me trae…? for yourself or ¿Nos trae…? for the group.
-T me ; me, to me
-T te ; you, to you (informal)
-T le ; you, to you (formal), him, her
-T nos ; us, to us
+Start requests with *¿Me trae…?* for yourself or *¿Nos trae…?* for the group.
+T *me* ; me, to me
+T *te* ; you, to you (informal)
+T *le* ; you, to you (formal), him, her
+T *nos* ; us, to us
 Waiters won't bring the bill until you ask. Arriving with it unasked would be rude.
 A tip of 10 to 15 percent is normal. You tell the waiter the amount before paying by card.
 S Tengo una [reservación] a las ocho. | I have a reservation at eight.
@@ -295,15 +296,15 @@ A ¿Qué tal todo? | How is everything?
 B Todo estuvo delicioso. ¿Nos trae la cuenta, por favor? | Everything was delicious. Can you bring us the bill, please?
 
 LESSON verbos-ar | Hablo, trabajo, busco | Verbs ending in -ar | walk
-TIP Regular -ar verbs
-Take off -ar and add the ending. This pattern covers most Spanish verbs.
-T yo hablo ; I speak
-T tú hablas ; you speak (informal)
-T él, ella, usted habla ; he, she speaks, you speak (formal)
-T nosotros hablamos ; we speak
-T ellos, ustedes hablan ; they speak, you all speak
-The present tense also covers "I am speaking" and near plans: Viajamos el viernes.
-After a conjugated verb, the second verb stays in its basic form: Necesito comprar agua.
+TIP Regular *-ar* verbs
+Take off *-ar* and add the ending. This pattern covers most Spanish verbs.
+T *yo hablo* ; I speak
+T *tú hablas* ; you speak (informal)
+T *él, ella, usted habla* ; he, she speaks, you speak (formal)
+T *nosotros hablamos* ; we speak
+T *ellos, ustedes hablan* ; they speak, you all speak
+The present tense also covers "I am speaking" and near plans: *Viajamos el viernes.*
+After a conjugated verb, the second verb stays in its basic form: *Necesito comprar agua.*
 S [Hablo] inglés y alemán. | I speak English and German. | Yo hablo inglés y alemán | d: Habla, Hablas, Hablamos
 S ¿[Hablas] inglés? | Do you speak English? (informal) | ¿Tú hablas inglés? | d: Hablo, Hablan, Hablamos
 S ¿[Trabajas] o estudias? | Do you work or study? (informal) | | d: Trabajo, Trabaja, Trabajan
@@ -322,15 +323,15 @@ S ¿[Compramos] algo de comer? | Shall we buy something to eat? | | d: Compro, C
 S [Caminamos] por el parque. | We walk through the park. | | d: Camino, Caminan, Caminas
 
 LESSON verbos-er-ir | Como, vivo, creo | Verbs ending in -er and -ir | book
-TIP Regular -er and -ir verbs
-They share the same endings, except in the nosotros form.
-T yo como, vivo ; I eat, I live
-T tú comes, vives ; you eat, you live (informal)
-T él, ella, usted come, vive ; he, she eats, lives
-T nosotros comemos, vivimos ; we eat, we live
-T ellos, ustedes comen, viven ; they eat, they live
-Creo que sí means "I think so". Creo que no means "I don't think so".
-In Mexico, la comida is the main meal, usually between two and four in the afternoon.
+TIP Regular *-er* and *-ir* verbs
+They share the same endings, except in the *nosotros* form.
+T *yo como, vivo* ; I eat, I live
+T *tú comes, vives* ; you eat, you live (informal)
+T *él, ella, usted come, vive* ; he, she eats, lives
+T *nosotros comemos, vivimos* ; we eat, we live
+T *ellos, ustedes comen, viven* ; they eat, they live
+*Creo que sí* means "I think so". *Creo que no* means "I don't think so".
+In Mexico, *la comida* is the main meal, usually between two and four in the afternoon.
 S [Como] tacos todos los días. | I eat tacos every day. | Todos los días como tacos | d: Come, Comes, Comemos
 S ¿Qué [comes]? | What are you eating? (informal) | ¿Qué estás comiendo? | d: como, come, comen
 S [Bebo] mucha agua. | I drink a lot of water. | Tomo mucha agua | d: Bebe, Bebes, Beben
@@ -350,16 +351,16 @@ S ¿Qué [debo] hacer? | What should I do? | | d: debe, debes, deben
 
 LESSON planes | ¿Quieres ir? | Plans: want, can, have to, go | calendar
 TIP Four irregular verbs that do most of the work
-T querer ; quiero, quieres, quiere, queremos, quieren
-T poder ; puedo, puedes, puede, podemos, pueden
-T tener ; tengo, tienes, tiene, tenemos, tienen
-T ir ; voy, vas, va, vamos, van
+T *querer* ; *quiero, quieres, quiere, queremos, quieren*
+T *poder* ; *puedo, puedes, puede, podemos, pueden*
+T *tener* ; *tengo, tienes, tiene, tenemos, tienen*
+T *ir* ; *voy, vas, va, vamos, van*
 Add a basic verb and you can say almost anything.
-T Quiero comer ; I want to eat
-T Puedo pagar ; I can pay
-T Tengo que estudiar ; I have to study
-T Voy a pedir ; I'm going to order
-A + el joins to al: Voy al centro. De + el joins to del.
+T *Quiero comer* ; I want to eat
+T *Puedo pagar* ; I can pay
+T *Tengo que estudiar* ; I have to study
+T *Voy a pedir* ; I'm going to order
+*A* + *el* joins to *al*: *Voy al centro.* *De* + *el* joins to *del*.
 S ¿Qué [quieres] hacer? | What do you want to do? (informal) | | d: quiero, quiere, quieren
 S Quiero [ir] al centro. | I want to go downtown. | | d: voy, va, vamos
 S ¿Quieres ir [por] un café? | Do you want to go for a coffee? (informal) | | d: a, en, de
@@ -390,13 +391,13 @@ B Nos vemos a las tres. | See you at three.
 
 LESSON mercado | ¿A cómo están? | At the market | bag
 TIP Big numbers and prices
-T 20, 30, 40, 50 ; veinte, treinta, cuarenta, cincuenta
-T 60, 70, 80, 90 ; sesenta, setenta, ochenta, noventa
-T 45 ; cuarenta y cinco
-T 100, 150 ; cien, ciento cincuenta
-T 200, 500, 1000 ; doscientos, quinientos, mil
-From 30 up, join with y: treinta y dos.
-At markets, prices change daily, so people ask "¿A cómo están?" instead of "¿Cuánto cuestan?".
+T 20, 30, 40, 50 ; *veinte, treinta, cuarenta, cincuenta*
+T 60, 70, 80, 90 ; *sesenta, setenta, ochenta, noventa*
+T 45 ; *cuarenta y cinco*
+T 100, 150 ; *cien, ciento cincuenta*
+T 200, 500, 1000 ; *doscientos, quinientos, mil*
+From 30 up, join with *y*: *treinta y dos*.
+At markets, prices change daily, so people ask "*¿A cómo están?*" instead of "*¿Cuánto cuestan?*".
 Large notes are hard to break, so ask about change first.
 S ¿Cuánto cuesta un [kilo] de mangos? | How much does a kilo of mangos cost?
 S Cuesta [cuarenta] pesos. | It costs forty pesos.
@@ -429,14 +430,14 @@ B ¿Tiene cambio de quinientos? | Do you have change for five hundred?
 LESSON onda | ¿Qué onda? | Small talk and slang | star
 TIP Sounding like you live here
 These are friendly and safe with classmates, but skip them with professors.
-T ¿Qué onda? ; What's up?
-T ¡Qué padre! ; How cool!
-T No manches ; No way! (the mild, harmless version)
-T ¿Neta? ; Really? Seriously?
-T Órale ; OK, let's go, or wow, depending on tone
-T Ahorita ; right now, soon or possibly never
-Llevo + time says how long you've been doing something: Llevo dos semanas aquí.
-Me gusta means "it pleases me". Use me gustan for several things.
+T *¿Qué onda?* ; What's up?
+T *¡Qué padre!* ; How cool!
+T *No manches* ; No way! (the mild, harmless version)
+T *¿Neta?* ; Really? Seriously?
+T *Órale* ; OK, let's go, or wow, depending on tone
+T *Ahorita* ; right now, soon or possibly never
+*Llevo* + time says how long you've been doing something: *Llevo dos semanas aquí.*
+*Me gusta* means "it pleases me". Use *me gustan* for several things.
 S ¿Qué [onda]? | What's up? (slang)
 S ¡Qué [padre]! | How cool! (slang)
 S No [manches]. | No way! (slang)
