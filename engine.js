@@ -66,6 +66,13 @@ export function streak(days, now = Date.now()) {
   return n;
 }
 
+// The small copy for the home screen widget: only numbers, never sentences, words or answers
+export function widgetStats(o, ids) {
+  const min = ms => Math.min(1440, Math.floor((ms || 0) / 6e4)), days = Object.entries(o.days), cards = ids.filter(id => o.cards[id]);
+  return { days: Object.fromEntries(days.filter(([, d]) => d.xp).sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 400).map(([k, d]) => [k, min(d.ms)])), goal: o.set.goal,
+    total: Math.floor(days.filter(([, d]) => d.xp || d.ms >= 6e4).reduce((a, [, d]) => a + (d.ms || 0), 0) / 6e4), seen: cards.length, strong: cards.filter(id => o.cards[id].st >= 3).length, all: ids.length };
+}
+
 export function longest(days) {
   let best = 0, n = 0, prev = '';
   for (const k of Object.keys(days).filter(k => days[k].xp).sort()) { const [y, m, d] = k.split('-'); n = prev && dayKey(new Date(y, m - 1, d - 1, 12)) === prev ? n + 1 : 1; prev = k; best = Math.max(best, n); }
