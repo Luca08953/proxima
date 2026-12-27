@@ -2,7 +2,7 @@
 const HOST = "https://znqrzkbqccyiirdectxp.supabase.co/functions/v1/proxima-stats?code=";
 const P = (light, dark) => ({ light, dark });
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
-const GROUND = P("#FAFAF9", "#101113"), INK = P("#131416", "#F2F2EF"), GRAY = P("#131416B3", "#F2F2EFB3"), PINK = P("#D92C7B", "#F0589C"), PALE = P("#F2BBD4", "#6B2C49"), EMPTY = P("#13141626", "#F2F2EF2E");
+const GROUND = P("#FAFAF9", "#101113"), INK = P("#131416", "#F2F2EF"), GRAY = P("#131416B3", "#F2F2EFB3"), PINK = P("#D92C7B", "#F0589C"), PALE = P("#F2BBD4", "#6B2C49"), EMPTY = P("#13141626", "#F2F2EF2E"), HALF = P("#EC86B4", "#96386A"), ON = P("#FFFFFF", "#131416");
 
 const DAY = 86400000;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
@@ -56,8 +56,24 @@ const stops = (r, rows, w, h, size) => {
   return ZStack({ width: w, height: h, label: "Practiced " + r.run + " in a row" }, layer(faint, { fill: EMPTY }), layer(line, { stroke: PINK, lineWidth: Math.max(3, size * 0.28) }), layer(cup, { fill: PALE }), layer(full, { fill: PINK, accentable: true }), layer(today, { stroke: INK, lineWidth: 1.5 }));
 };
 const monthRows = r => { const p = partsOf(r.now); return monthGrid(p.year, p.month, 1).map(week => week.map(c => (c.inMonth ? c.day : null))); };
-const month = (ctx, r, w, h, size) => VStack({ spacing: 4, width: w },
-  HStack({ spacing: 0 }, weekdayLabels(ctx.locale, 1).map(s => gray(s, 13, { width: Math.floor(w / 7) }))), stops(r, monthRows(r), Math.floor(w / 7) * 7, h, size));
+// The month with its dates: a full circle for a reached goal, else a soft one filled as far as the minutes went
+const dates = (r, w, h) => {
+  const rows = monthRows(r), cw = w / 7, ch = h / rows.length, R = Math.min(26, cw - 2, ch - 1) / 2, short = Math.min(w, h), line = [], cup = [], part = [], full = [], today = [];
+  const arc = (list, x, y, from, to, rad = R) => { const a = from * Math.PI / 180; list.push(["M", (x + rad * Math.cos(a)) / w, (y + rad * Math.sin(a)) / h], ["A", x / w, y / h, rad / short, from, to], ["Z"]); };
+  rows.forEach((row, j) => row.forEach((day, i) => {
+    if (day === null) return; const x = cw * (i + 0.5), y = ch * (j + 0.5), f = r.has(day) ? r.min(day) / r.goal : -1;
+    if (f >= 0 && i < 6 && row[i + 1] !== null && r.has(row[i + 1])) line.push(["M", x / w, y / h], ["L", (x + cw) / w, y / h]);
+    if (f >= 1) arc(full, x, y, 0, 360);
+    else if (f >= 0) { const a = Math.asin(1 - 2 * Math.max(0.12, f)) * 180 / Math.PI; arc(cup, x, y, 0, 360); arc(part, x, y, a, 180 - a); }
+    if (day === r.now) arc(today, x, y, 0, 360, R + 0.5);
+  }));
+  const layer = (d, paint) => (d.length ? Path({ d, width: w, height: h, ...paint }) : null);
+  const n = day => (day === null ? t("", 13, "regular", { width: cw, height: ch }) : t(partsOf(day).n, 13, r.has(day) || day === r.now ? "semibold" : "regular", { width: cw, height: ch, color: !r.has(day) ? (day === r.now ? INK : GRAY) : r.min(day) >= r.goal ? ON : INK }));
+  return ZStack({ width: w, height: h }, layer(line, { stroke: PINK, lineWidth: 4 }), layer(cup, { fill: PALE }), layer(part, { fill: HALF }), layer(full, { fill: PINK, accentable: true }), layer(today, { stroke: INK, lineWidth: 1.5 }),
+    Grid({ hSpacing: 0, vSpacing: 0 }, rows.map(row => GridRow(row.map(n)))));
+};
+const month = (ctx, r, w, h) => VStack({ spacing: 4, width: w },
+  HStack({ spacing: 0 }, weekdayLabels(ctx.locale, 1).map(s => gray(s, 13, { width: Math.floor(w / 7) }))), dates(r, Math.floor(w / 7) * 7, h));
 const refresh = () => Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, color: GRAY, width: 32, height: 32, frameAlign: "topTrailing" }));
 const train = font => Icon("train", { font, style: "fill", color: PINK, label: "Spanish" });
 const fact = (value, label) => VStack({ align: "leading", spacing: 8 }, t(value, 20, "bold", { minScale: 0.7 }), gray(label, 15));
@@ -88,13 +104,14 @@ widget = {
     if (f === "small") return VStack(root,
       HStack({ spacing: 0, align: "top" }, ring(r, 82, 10, 28, gray("min")), Spacer({ minLength: 0 }), train(28)), Spacer({ minLength: 0 }),
       t(r.note || "Spanish: " + r.run, 13, "semibold", { minScale: 0.8 }), Spacer({ minLength: 0 }), stops(r, [daysFrom(r.now - 6, 7)], W, 16, 11));
-    if (f === "medium") { const w = 156; return HStack({ ...root, align: "center" }, ring(r, H, 13, 34, gray("of " + r.goal + " min", 15)), Spacer({ minLength: 0 }),
-      VStack({ spacing: 0, width: w, height: H }, HStack({ spacing: 0, width: w, height: 28, align: "top" }, t(r.note || "Spanish: " + r.run, 15, "semibold", { minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" }), refresh()), Spacer({ minLength: 0 }), stops(r, monthRows(r), w, H - 30, 12))); }
-    const top = (d, corner) => HStack({ spacing: 16, align: "center" }, ring(r, d, 13, 34, gray("of " + r.goal + " min", 15)), facts(r), Spacer({ minLength: 0 }), VStack({ align: "trailing", spacing: 0, height: d }, corner, Spacer({ minLength: 0 }), train(28)));
+    if (f === "medium") return HStack({ ...root, align: "center" },
+      VStack({ spacing: 0, width: 98, height: H }, ring(r, 98, 11, 28, gray("min", 15)), Spacer({ minLength: 0 }), t(r.note || r.n + "-day streak", 13, "semibold", { minScale: 0.8 })), Spacer({ minLength: 0 }), dates(r, 168, H), Spacer({ minLength: 0 }),
+      VStack({ align: "trailing", spacing: 0, width: 32, height: H }, refresh(), Spacer({ minLength: 0 }), train(28)));
+    const top = (d, corner) => HStack({ spacing: 16, align: "center" }, ring(r, d, 13, 34, gray("min", 15)), facts(r), Spacer({ minLength: 0 }), VStack({ align: "trailing", spacing: 0, height: d }, corner, Spacer({ minLength: 0 }), train(28)));
     if (f === "extraWide") { const w = (W - 32) / 2; return HStack({ ...root, spacing: 32, align: "top" }, VStack({ align: "leading", spacing: 0, width: w, height: H }, top(120), Spacer(), sentences(r, w), Spacer({ minLength: 12 }), dots(r, w, 24)),
-      VStack({ align: "leading", spacing: 12, width: w, height: H }, HStack({ spacing: 0, height: 32, align: "top", width: w }, monthName(ctx, r), Spacer(), refresh()), month(ctx, r, w, H - 76, 26))); }
-    if (f === "large") return VStack(root, top(116, refresh()), Spacer(), monthName(ctx, r), Spacer({ minLength: 6 }), month(ctx, r, W, 105, 15), Spacer(), sentences(r, W));
-    return VStack(root, top(114, refresh()), Spacer(), monthName(ctx, r), Spacer({ minLength: 6 }), month(ctx, r, W, 156, 21), Spacer(), sentences(r, W), Spacer({ minLength: 10 }), dots(r, W, 26));
+      VStack({ align: "leading", spacing: 12, width: w, height: H }, HStack({ spacing: 0, height: 32, align: "top", width: w }, monthName(ctx, r), Spacer(), refresh()), month(ctx, r, w, H - 76))); }
+    if (f === "large") return VStack(root, top(108, refresh()), Spacer({ minLength: 4 }), monthName(ctx, r), Spacer({ minLength: 6 }), month(ctx, r, W, 120), Spacer({ minLength: 4 }), sentences(r, W));
+    return VStack(root, top(114, refresh()), Spacer(), monthName(ctx, r), Spacer({ minLength: 6 }), month(ctx, r, W, 156), Spacer(), sentences(r, W), Spacer({ minLength: 10 }), dots(r, W, 26));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
