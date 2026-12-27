@@ -30,7 +30,7 @@ const due = () => Object.entries(S.cards).filter(([id, c]) => sent[id] && E.isDu
 // The stops inside a lesson: its parts, then its dialogues
 const subs = l => [...E.parts(l).map((p, i) => ({ act: 'part', key: `${l.id}#${i}`, name: `Part ${i + 1}`, done: !!S.parts[`${l.id}#${i}`], p })),
   ...l.dialogues.map((d, i) => ({ act: 'dlg', key: `${l.id}#${i}`, name: 'Dialogue', done: !!S.dlg[`${l.id}#${i}`], d }))];
-const here = () => { for (const l of lessons) { const s = subs(l).find(x => !x.done); if (s) return { l, s }; } }; // where the bus stands
+const here = () => { for (const l of lessons) { const s = subs(l).find(x => !x.done); if (s) return { l, s }; } }; // where the metro stands
 function next() {
   const d = due(); if (d.length) return { act: 'review', label: `Review ${plural(Math.min(d.length, 20), 'sentence')}`, big: 'Time to refresh', sub: d.length > 20 ? `${d.length} sentences are due today, in rounds of 20.` : `${plural(d.length, 'sentence')} you learned ${d.length === 1 ? 'is' : 'are'} ready to be repeated.` };
   const h = here(); if (!h) return; const { l, s } = h;
@@ -95,7 +95,7 @@ function Home() {
 }
 // The app takes the colour of the line you are on
 const paint = () => { document.documentElement.dataset.line = here()?.l.color || lines.at(-1).color; };
-// The bus waits at your next stop. After you finish one, it drives there as soon as you can see it
+// The metro waits at your next stop. After you finish one, it drives there as soon as you can see it
 function ride(h) {
   const to = $('[data-here]'); if (!to) return; const key = `${h.s.act}:${h.s.key}`, from = S.bus; S.bus = key; if (from !== key) save();
   to.querySelector('i').outerHTML = `<i class="bus">${icon.bus}</i>`;
