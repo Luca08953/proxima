@@ -75,6 +75,10 @@ test('words are asked both ways, never twice in a row', () => {
     for (const w in v) assert.deepEqual(st.filter(x => x.id === w).map(x => x.t).sort(), E.wordDue(v[w]).sort());
   }
 });
+test('the widget copy holds only numbers', () => {
+  const o = { days: { '2026-12-25': { xp: 50, ms: 24.9 * 6e4 }, '2026-12-26': { xp: 10, ms: 6e4 }, '2026-12-24': { xp: 0, ms: 5e4 } }, cards: { a: { st: 4 }, b: { st: 1 }, gone: { st: 5 } }, set: { goal: 45 }, vocab: { hola: {} } };
+  assert.deepEqual(E.widgetStats(o, ['a', 'b', 'c']), { days: { '2026-12-26': 1, '2026-12-25': 24 }, goal: 45, total: 25, seen: 2, strong: 1, all: 3 });
+});
 test('weak spots come after mistakes and leave after right answers', () => {
   const o = { slip: {}, tasks: {} }; E.track(o, 'a', 'speak', false); E.track(o, 'b', 'type', false); E.track(o, 'b', 'type', false); assert.deepEqual(E.weakest(o), ['b', 'a']);
   E.track(o, 'a', 'speak', true); assert.equal(E.weakest(o).length, 2); E.track(o, 'a', 'speak', true); assert.deepEqual(E.weakest(o), ['b']); assert.deepEqual(o.tasks.speak, [2, 1]);

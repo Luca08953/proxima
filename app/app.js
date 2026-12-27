@@ -158,18 +158,29 @@ function Stats(top = true) {
   ${weak.length ? `<section><h2>Weak spots</h2><div>${weak.slice(0, 5).map(phrase).join('')}</div><button class="btn quiet" data-act="weak">Practice</button></section>` : ''}</main>${tabs('stats')}`, top);
 }
 const weakList = () => E.weakest(S).filter(id => sent[id]).map(id => sent[id]);
+// ---------- home screen widget ----------
+// Off until the learner turns it on. The code only reads. The key for writing stays on this phone (and in its backups)
+const ONLINE = 'https://znqrzkbqccyiirdectxp.supabase.co/functions/v1/proxima-stats';
+let sentCopy = '';
+async function sendStats(stats = E.widgetStats(S, Object.keys(sent)), w = S.widget) {
+  if (!w) return false; const body = JSON.stringify({ code: w.code, key: w.key, stats }); if (body === sentCopy) return true;
+  try { const r = await fetch(ONLINE, { method: 'POST', body, keepalive: true }); if (r.ok) sentCopy = body; return r.ok; } catch { return false; } // offline: the next session sends it
+}
+const random = n => crypto.getRandomValues(new Uint8Array(n)), showCode = c => c.match(/.{4}/g).join('-');
 async function Settings() {
   view = 'settings';
   show(`<main class="page"><h1>Settings</h1>
   <section class="sect"><label class="set">Daily goal<select id="goal">${[15, 30, 45, 60].map(m => `<option value="${m}" ${m === S.set.goal ? 'selected' : ''}>${m} minutes</option>`).join('')}</select></label>
   <label class="set">Moving day<input type="date" id="date" value="${S.set.date}"></label></section>
   <section class="sect"><h2>Backup</h2><p class="soft">Your progress is stored only on this phone. Save a copy to Files now and then.</p><button class="btn quiet" data-act="export">Save a backup</button><button class="btn quiet" data-act="import">Restore a backup</button><input type="file" id="file" accept=".json,application/json" hidden></section>
+  <section class="sect"><h2>Widget</h2>${S.widget ? `<p class="soft">Paste this code into your widget: hold the widget, tap Edit Widget, then Text.</p><p class="code" aria-label="Your code">${showCode(S.widget.code)}</p><button class="btn quiet" data-act="copycode">Copy the code</button><button class="link" data-act="widgetoff">Turn off and delete the online copy</button>`
+    : `<p class="soft">Shows your stats on your home screen, with a Claude widget. For this, the app saves a small copy online: your minutes per day, your daily goal and how many sentences you know. Anyone with your code can see these numbers.</p><button class="btn quiet" data-act="widgeton">Turn on</button>`}</section>
   <section class="sect"><h2>Offline</h2><p class="soft" id="off">Checking offline audio…</p></section></main>${tabs('settings')}`);
   $('#goal').onchange = e => { S.set.goal = +e.target.value; today().goal = S.set.goal; save(); };
   $('#date').onchange = e => { if (e.target.value) { S.set.date = e.target.value; save(); } };
   $('#file').onchange = async e => {
     try { const o = JSON.parse(await e.target.files[0].text()); if (o.v !== 1 || typeof o.cards !== 'object' || !o.days) throw 0;
-      if (confirm('Replace the progress on this phone with the backup?')) { S = load(o); save(); Home(); }
+      if (confirm('Replace the progress on this phone with the backup?')) { S = load(o); save(); sendStats(); Home(); }
     } catch { alert('That file is not a Próxima backup. Choose the .json file you saved from this page.'); }
   };
   const n = window.caches ? (await (await caches.open('audio')).keys()).length : 0;
@@ -294,7 +305,7 @@ function Finish() {
   if (q.kind === 'lesson') { for (const id of new Set(q.steps.map(x => x.id))) if (!S.cards[id]) { S.cards[id] = E.schedule(null, true); q.neu++; d.neu++; } S.parts[q.key] = Date.now(); }
   S.ses = null; save(); last = 0; hush(); endPage(q.neu ? `${q.neu} new sentences` : q.kind === 'review' ? 'Review done' : q.kind === 'words' ? 'Words done' : 'Practice done', q.right, q.wrong, q.neu ? 'They come back tomorrow, just before you forget them.' : q.kind === 'review' ? 'What you knew now waits longer. What you missed returns tomorrow.' : q.kind === 'words' ? 'Each word comes back when it is time to repeat it.' : '');
 }
-function endPage(title, right, wrong, text) {
+function endPage(title, right, wrong, text) { sendStats();
   view = 'end'; const n = next(), min = Math.floor(today().ms / 6e4);
   show(`<div class="ex"><div class="exb" style="justify-content:center"><div class="big">+${right * 10}</div><h1>${esc(title)}</h1><p>${right + wrong ? `${Math.round(right / (right + wrong) * 100)}% right. ` : ''}${text}</p><div><div class="row small"><span class="soft">Today</span><b>${min} of ${S.set.goal} min</b></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, min / S.set.goal * 100)}%"></i></div></div></div><div class="exf">${n ? `<p class="soft small" style="text-align:center">${esc(n.sub)}</p><button class="btn" data-act="${n.act}" data-arg="${n.arg || ''}">${esc(n.label)}</button>` : ''}<button class="btn quiet" data-act="home">Back to the map</button></div></div>`);
 }
@@ -345,6 +356,10 @@ const act = {
   override: () => { const u = JSON.parse(X.undo); S.ses = u.q; S.slip = u.slip; S.tasks = u.tasks; S.days[E.dayKey()] = u.day; if (u.card) S.cards[X.s.id] = u.card; else delete S.cards[X.s.id]; apply(true); Step(); },
   noaudio: () => { S.ses.noAudio = 1; save(); Step(); }, nospeak: () => { S.ses.noSpeak = 1; save(); Step(); },
   reveal, rate: v => rate(v === '1'), turn: () => { D.n++; Turn(); }, again: () => Turn(), dmode: m => { S.set.dmode = m; save(); if (!X.done) Turn(); },
+  widgeton: async (_, el) => { el.disabled = true; const w = { code: [...random(12)].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b & 31]).join(''), key: [...random(32)].map(b => b.toString(16).padStart(2, '0')).join('') };
+    if (await sendStats(undefined, w)) { S.widget = w; save(); if (view === 'settings') Settings(); } else { el.disabled = false; alert('That did not work. Check your internet connection and try again.'); } },
+  widgetoff: async () => { if (!confirm('Delete the online copy? Your widget will stop showing your stats.')) return; if (await sendStats(null)) { delete S.widget; save(); Settings(); } else alert('The online copy could not be deleted. Check your internet connection and try again.'); },
+  copycode: async (_, el) => { try { await navigator.clipboard.writeText(showCode(S.widget.code)); el.textContent = 'Copied'; } catch { alert('Copying did not work. Hold the code to select it.'); } },
   export: exportBackup, import: () => $('#file').click(),
   list: k => { list = k; Phrases(); }, words: () => { const n = dueWords(); start('words', E.wordSteps(S.vocab, (n.length ? n : myWords()).slice(0, 15), !n.length)); },
   addword: (w, el) => { S.vocab[w] = { at: Date.now() }; save(); el.outerHTML = '<em>Added</em>'; document.querySelectorAll('.w').forEach(x => { if (x.dataset.arg.toLowerCase() === w) x.classList.add('mine'); }); if (view === 'phrases') $('.seg').outerHTML = switcher(); },
@@ -366,7 +381,7 @@ if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit)
   const again = () => [100, 400, 900].forEach(ms => setTimeout(fit, ms));
   ['focusin', 'focusout', 'input', 'visibilitychange'].forEach(e => document.addEventListener(e, again)); addEventListener('scroll', () => { if ($('.ex')) again(); });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { last = 0; save(); } else { if (['ex', 'dlg'].includes(view)) last = Date.now(); if (view === 'home') Home(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { last = 0; save(); sendStats(); } else { if (['ex', 'dlg'].includes(view)) last = Date.now(); if (view === 'home') Home(); } });
 
 Home();
 navigator.storage?.persist?.();
@@ -377,3 +392,4 @@ if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || locati
   document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {}); }); // iPhones resume the app without restarting it
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage('cache-audio')).catch(() => {});
 }
+sendStats();

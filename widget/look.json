@@ -1,0 +1,15 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "minutes studied today against the daily goal, streak in days, days practiced this month; in large also total time and sentences learned",
+  "asked": "quiet, little text, visuals that are clear without reading, like the stats page of their own Spanish app: ring, calendar filled by day, days in a row joined by a pink metro line",
+  "theme": true,
+  "build": "pushups",
+  "things": ["metro line with stops", "metro front on rails", "platform sign", "line map", "station clock", "ticket"],
+  "ideas": [
+    {"name": "Days on the line", "body": "round stops for days, joined by a thick pink line when practiced in a row", "holds": "each stop fills with the minutes of its day, the joined line is the streak, a ring holds today", "detail": "no station names, no train", "own": true, "ground": "#FAFAF9 #131416 #D92C7B #F3D3E1, dark #101113 #F2F2EF #F0589C", "type": "default", "rows": "weeks of seven stops", "fit": 5},
+    {"name": "Pink platform", "body": "pink ground like the line's sign, white ring and white stops", "holds": "white ring fills with today's minutes, white stops are days", "detail": "no train", "own": true, "ground": "#D92C7B #FFFFFF, dark #A51F5C #FFFFFF", "type": "default", "rows": "weeks of seven white stops", "fit": 4},
+    {"name": "Metro arrives", "body": "white metro front on rails on a pink ground, moving along a line toward the goal", "holds": "place of the metro on the line is today's share of the goal", "detail": "no windows beyond the front", "own": true, "ground": "#D92C7B #FFFFFF #F7B8D2, dark #A51F5C", "type": "rounded", "rows": "days as small stops under the line", "fit": 3},
+    {"name": "Plain card", "body": "white card, ink text, one pink bar", "holds": "bar shows today's minutes against the goal", "detail": "no picture", "ground": "#FFFFFF #131416 #D92C7B, dark #1C1C1E #F2F2EF #F0589C", "type": "default", "rows": "one line per week with minutes", "fit": 3, "calm": true}
+  ]
+}

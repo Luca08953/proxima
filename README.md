@@ -44,3 +44,7 @@ The learner can also tap any word and add it to their own words, which are asked
 ## Rules for the content
 
 Mexican Spanish, everyday use first, *tú* for peers and *usted* for staff, English marked (formal) or (informal) when it matters.
+
+## Home screen widget
+
+`widget/` holds a Claude widget (iPhone) that shows the stats. It is off until the learner turns it on in Settings, which creates a code. The app then sends a few numbers (minutes per day, goal, total, sentence counts, see `widgetStats` in `app/engine.js`) after each session to the Supabase edge function `proxima-stats` (table `proxima_stats`, in the project "vouch", separate from Vouch's own data). The code only reads; writing needs a key that stays on the phone and in its backups. Turning it off deletes the online copy.

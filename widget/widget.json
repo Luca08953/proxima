@@ -1,0 +1,22 @@
+{"skill": "fdf2773c.f52bd0a2", "harness": "1.1", 
+  "name": "Próxima Stats",
+  "prompt": "A home screen widget with the stats of my Spanish learning app Próxima: today's minutes as a ring, my streak, a calendar of the days I practiced, and in the large size my sentences and total time.",
+  "look": {
+    "level": 3,
+    "style": "Days on the line",
+    "idea": "Did I practice Spanish today, and how steadily",
+    "hero": "ring with today's minutes, days as stops on a metro line",
+    "archetype": "ring",
+    "palette": "metro pink on near white, near black in dark mode",
+    "type": "default, 34 bold in the ring"
+  },
+  "hosts": ["znqrzkbqccyiirdectxp.supabase.co"],
+  "location": false,
+  "settings": [],
+  "input": true,
+  "connector": null,
+  "updates": [
+    {"kind": "poll", "origin": "inferred", "minutes": 30},
+    {"kind": "clock", "origin": "inferred", "every": 1440}
+  ]
+}
